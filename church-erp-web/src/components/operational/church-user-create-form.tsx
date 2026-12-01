@@ -10,6 +10,7 @@ import type {
   CreateChurchUserErrorResponse,
   CreateChurchUserPayload,
   CreateChurchUserResponse,
+  ChurchUserListItem,
   ChurchUserRole,
 } from "@/features/church-users/contracts";
 
@@ -20,7 +21,6 @@ type FormStatus =
   | "validation_error"
   | "duplicate_same_tenant"
   | "cross_tenant_blocked"
-  | "success_created"
   | "denied"
   | "server_error";
 
@@ -33,6 +33,12 @@ const roleOptions: Array<{ label: string; value: ChurchUserRole }> = [
   { label: "Secretaria", value: "secretary" },
   { label: "Lideranca", value: "leadership" },
 ];
+
+type ChurchUserCreateFormProps = {
+  onUserCreated: (user: ChurchUserListItem & { message: string }) => void;
+  onCancel: () => void;
+  onPendingChange: (isPending: boolean) => void;
+};
 
 function classifyStatus(status: number, message: string): FormStatus {
   if (status === 401) {
@@ -58,7 +64,11 @@ function classifyStatus(status: number, message: string): FormStatus {
   return "server_error";
 }
 
-export function ChurchUserCreateForm() {
+export function ChurchUserCreateForm({
+  onUserCreated,
+  onCancel,
+  onPendingChange,
+}: ChurchUserCreateFormProps) {
   const router = useRouter();
   const [status, setStatus] = useState<FormStatus>("ready");
   const [payload, setPayload] = useState<CreateChurchUserPayload>({
@@ -109,6 +119,7 @@ export function ChurchUserCreateForm() {
     setStatus("saving");
     setFieldErrors(initialErrors);
     setFeedback(null);
+    onPendingChange(true);
 
     try {
       const response = await fetch("/api/admin/users", {
@@ -138,49 +149,32 @@ export function ChurchUserCreateForm() {
 
       const successBody = body as CreateChurchUserResponse;
 
-      setFeedback(successBody.data.message);
-      setStatus("success_created");
       resetForm();
+      onUserCreated(successBody.data);
       startTransition(() => {
         router.refresh();
       });
     } catch {
       setFeedback("Nao foi possivel cadastrar o usuario agora. Tente novamente.");
       setStatus("server_error");
+    } finally {
+      onPendingChange(false);
     }
   }
 
   const isSaving = status === "saving";
 
   return (
-    <section className="rounded-[2rem] border border-[color:var(--color-border)] bg-white/90 p-8 shadow-[0_20px_60px_rgba(30,41,59,0.08)]">
-      <div className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
-          Administracao de usuarios
-        </p>
-        <h1 className="mt-4 text-3xl font-semibold text-[color:var(--color-foreground)]">
-          Cadastrar acesso operacional da igreja
-        </h1>
-        <p className="mt-4 text-base leading-8 text-[color:var(--color-muted)]">
-          Informe apenas os dados minimos para liberar a pessoa certa no papel
-          certo desde o primeiro acesso.
-        </p>
-      </div>
-
+    <form className="grid gap-6 md:grid-cols-2" onSubmit={handleSubmit}>
       {feedback ? (
         <div
-          className={`mt-6 rounded-[1.5rem] px-4 py-3 text-sm ${
-            status === "success_created"
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border border-[rgba(153,27,27,0.18)] bg-red-50 text-red-800"
-          }`}
+          className="rounded-[1.5rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800 md:col-span-2"
         >
           {feedback}
         </div>
       ) : null}
 
-      <form className="mt-8 grid gap-6 md:grid-cols-2" onSubmit={handleSubmit}>
-        <div className="md:col-span-2">
+      <div className="md:col-span-2">
           <Label htmlFor="church-user-name">Nome</Label>
           <Input
             id="church-user-name"
@@ -192,14 +186,10 @@ export function ChurchUserCreateForm() {
           />
           {fieldErrors.name?.length ? (
             <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.name[0]}</p>
-          ) : (
-            <p className="mt-2 text-xs text-[color:var(--color-muted)]">
-              Use o nome como a pessoa deve ver na sessao dela.
-            </p>
-          )}
-        </div>
+          ) : null}
+      </div>
 
-        <div>
+      <div>
           <Label htmlFor="church-user-email">Email</Label>
           <Input
             id="church-user-email"
@@ -213,9 +203,9 @@ export function ChurchUserCreateForm() {
           {fieldErrors.email?.length ? (
             <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.email[0]}</p>
           ) : null}
-        </div>
+      </div>
 
-        <div>
+      <div>
           <Label htmlFor="church-user-role">Perfil basico</Label>
           <Select
             id="church-user-role"
@@ -234,14 +224,10 @@ export function ChurchUserCreateForm() {
           </Select>
           {fieldErrors.role?.length ? (
             <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.role[0]}</p>
-          ) : (
-            <p className="mt-2 text-xs text-[color:var(--color-muted)]">
-              Perfis liberados neste MVP: tesouraria, secretaria e lideranca.
-            </p>
-          )}
-        </div>
+          ) : null}
+      </div>
 
-        <div>
+      <div>
           <Label htmlFor="church-user-password">Senha inicial</Label>
           <Input
             id="church-user-password"
@@ -257,9 +243,9 @@ export function ChurchUserCreateForm() {
               {fieldErrors.password[0]}
             </p>
           ) : null}
-        </div>
+      </div>
 
-        <div>
+      <div>
           <Label htmlFor="church-user-password-confirmation">Confirmar senha</Label>
           <Input
             id="church-user-password-confirmation"
@@ -277,29 +263,28 @@ export function ChurchUserCreateForm() {
               {fieldErrors.password_confirmation[0]}
             </p>
           ) : null}
-        </div>
+      </div>
 
-        {fieldErrors.payload?.length ? (
-          <div className="md:col-span-2 rounded-[1.25rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800">
-            {fieldErrors.payload[0]}
-          </div>
-        ) : null}
-
-        <div className="md:col-span-2 flex flex-wrap gap-3">
-          <Button type="submit" className="rounded-[1.25rem]" disabled={isSaving}>
-            {isSaving ? "Salvando..." : "Cadastrar usuario"}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            className="rounded-[1.25rem]"
-            disabled={isSaving}
-            onClick={resetForm}
-          >
-            Limpar campos
-          </Button>
+      {fieldErrors.payload?.length ? (
+        <div className="md:col-span-2 rounded-[1.25rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800">
+          {fieldErrors.payload[0]}
         </div>
-      </form>
-    </section>
+      ) : null}
+
+      <div className="md:col-span-2 flex justify-end gap-3">
+        <Button
+          type="button"
+          variant="secondary"
+          className="rounded-[1.25rem]"
+          disabled={isSaving}
+          onClick={onCancel}
+        >
+          Cancelar
+        </Button>
+        <Button type="submit" className="rounded-[1.25rem]" disabled={isSaving}>
+          {isSaving ? "Salvando..." : "Cadastrar usuario"}
+        </Button>
+      </div>
+    </form>
   );
 }

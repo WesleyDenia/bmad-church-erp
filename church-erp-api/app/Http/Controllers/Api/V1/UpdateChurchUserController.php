@@ -53,11 +53,14 @@ class UpdateChurchUserController
                 $membership,
                 $user->id,
                 $churchId,
-                $request->membershipPayload(),
+                $request->updatePayload(),
             );
         } catch (ValidationException $exception) {
             return response()->json([
                 'message' => $exception->errors()['membership'][0]
+                    ?? $exception->errors()['name'][0]
+                    ?? $exception->errors()['email'][0]
+                    ?? $exception->errors()['password'][0]
                     ?? $exception->errors()['role'][0]
                     ?? $exception->errors()['status'][0]
                     ?? 'Revise os campos obrigatorios e tente novamente.',

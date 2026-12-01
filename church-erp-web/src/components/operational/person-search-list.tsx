@@ -85,7 +85,7 @@ function ResultsList({
   return (
     <ul className="divide-y divide-[color:var(--color-border)]">
       {items.map((person) => (
-        <li key={`${person.person_type}-${person.id}`} className="grid gap-4 py-4 md:grid-cols-[1fr_11rem_11rem_10rem] md:items-center">
+        <li key={`${person.person_type}-${person.id}`} className="grid gap-4 py-4 xl:grid-cols-[minmax(0,1fr)_minmax(9rem,11rem)_minmax(9rem,11rem)_auto] xl:items-center">
           <div className="min-w-0">
             <p className="truncate text-base font-semibold text-[color:var(--color-foreground)]">
               {person.display_name}
@@ -290,7 +290,7 @@ function PersonSearchContent({
   );
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-6 py-10 sm:px-10 lg:px-12">
+    <main className="flex min-h-0 w-full flex-col py-4 sm:py-6 lg:py-8">
       <section className="mb-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--color-accent)]">
           Secretaria
@@ -310,7 +310,7 @@ function PersonSearchContent({
       </section>
 
       <Surface className="p-5 sm:p-6">
-        <form className="grid gap-4 lg:grid-cols-[1.2fr_0.75fr_0.9fr_0.75fr_auto]" onSubmit={submitFilters}>
+        <form className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(14rem,1.2fr)_minmax(8rem,0.75fr)_minmax(9rem,0.9fr)_minmax(8rem,0.75fr)_auto]" onSubmit={submitFilters}>
           <div>
             <Label htmlFor="person-search-q">Nome</Label>
             <Input

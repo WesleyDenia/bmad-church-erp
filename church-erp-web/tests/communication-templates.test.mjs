@@ -117,9 +117,9 @@ test("communication templates source stays behind BFF and avoids forbidden visib
 
   assert.doesNotMatch(visibleSource, /\b(dashboard|widget|KPI|performance|BI)\b/i);
   assert.doesNotMatch(visibleSource, /envio automatico|enviar mensagem/i);
-  assert.match(componentSource, /sm:px-10/);
-  assert.match(componentSource, /lg:px-12/);
-  assert.match(componentSource, /md:grid-cols-\[1fr_12rem_12rem_11rem\]/);
+  assert.match(componentSource, /sm:py-6/);
+  assert.match(componentSource, /lg:py-8/);
+  assert.match(componentSource, /xl:grid-cols-\[minmax\(0,1fr\)_minmax\(9rem,12rem\)_minmax\(9rem,12rem\)_auto\]/);
   assert.match(componentSource, /<ul[\s\S]*templates\.map/);
   assert.match(componentSource, /type="button"/);
   assert.match(componentSource, /aria-live="polite"/);

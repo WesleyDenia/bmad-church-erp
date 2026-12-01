@@ -99,7 +99,7 @@ function TemplateRows({
       {templates.map((template) => (
         <li
           key={template.template_key}
-          className="grid gap-4 rounded-md border border-[color:var(--color-border)] bg-white p-4 md:grid-cols-[1fr_12rem_12rem_11rem] md:items-center"
+          className="grid gap-4 rounded-md border border-[color:var(--color-border)] bg-white p-4 xl:grid-cols-[minmax(0,1fr)_minmax(9rem,12rem)_minmax(9rem,12rem)_auto] xl:items-center"
         >
           <div className="min-w-0">
             <p className="text-base font-semibold text-[color:var(--color-foreground)]">
@@ -242,7 +242,7 @@ export function CommunicationTemplateList() {
   const secretaryHomeContext = effectiveContextState === "communication_context_loaded" ? contextResult.context : null;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-6 py-10 sm:px-10 lg:px-12">
+    <main className="flex min-h-0 w-full flex-col py-4 sm:py-6 lg:py-8">
       <Surface className="p-6 sm:p-8">
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">

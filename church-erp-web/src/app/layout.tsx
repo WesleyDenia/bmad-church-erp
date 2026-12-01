@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
-import { Fraunces, Instrument_Sans } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
+import { AppShell } from "@/components/operational/app-shell";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
-  subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
   subsets: ["latin"],
 });
 
@@ -25,9 +21,11 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${instrumentSans.variable} ${fraunces.variable}`}
+      className={instrumentSans.variable}
     >
-      <body>{children}</body>
+      <body>
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

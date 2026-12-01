@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\ChurchUser;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
@@ -154,6 +155,53 @@ class UpdateChurchUserTest extends TestCase
         self::assertSame('inactive', $membership->status);
     }
 
+    public function test_administrator_can_update_all_operational_user_data_in_one_request(): void
+    {
+        [$admin, $church] = $this->seedMembership('administrator', 'admin@central.test', 'igreja-central');
+        [$targetUser, , $membership] = $this->seedMembership('treasurer', 'tesoureiro@central.test', 'igreja-central', $church);
+
+        $this
+            ->withHeader('Authorization', 'Bearer '.$this->createInternalJwt($admin->id, $church->id, ['administrator'], 'session-update-all'))
+            ->patchJson("/api/v1/church-users/{$membership->id}", [
+                'name' => 'Tesoureiro Atualizado',
+                'email' => 'tesoureiro.atualizado@central.test',
+                'password' => 'new-user-password', // pragma: allowlist secret
+                'password_confirmation' => 'new-user-password', // pragma: allowlist secret
+                'role' => 'leadership',
+                'status' => 'inactive',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.user.name', 'Tesoureiro Atualizado')
+            ->assertJsonPath('data.user.email', 'tesoureiro.atualizado@central.test')
+            ->assertJsonPath('data.membership.role', 'leadership')
+            ->assertJsonPath('data.membership.status', 'inactive');
+
+        $targetUser->refresh();
+        $membership->refresh();
+
+        self::assertSame('Tesoureiro Atualizado', $targetUser->name);
+        self::assertSame('tesoureiro.atualizado@central.test', $targetUser->email);
+        self::assertTrue(Hash::check('new-user-password', $targetUser->password)); // pragma: allowlist secret
+        self::assertSame('leadership', $membership->role);
+        self::assertSame('inactive', $membership->status);
+    }
+
+    public function test_it_rejects_an_email_already_used_by_another_user(): void
+    {
+        [$admin, $church] = $this->seedMembership('administrator', 'admin@central.test', 'igreja-central');
+        [, , $membership] = $this->seedMembership('treasurer', 'tesoureiro@central.test', 'igreja-central', $church);
+        [$otherUser] = $this->seedMembership('secretary', 'secretaria@central.test', 'igreja-central', $church);
+
+        $this
+            ->withHeader('Authorization', 'Bearer '.$this->createInternalJwt($admin->id, $church->id, ['administrator'], 'session-update-duplicate-email'))
+            ->patchJson("/api/v1/church-users/{$membership->id}", [
+                'email' => $otherUser->email,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Este email ja pertence a outro usuario.')
+            ->assertJsonValidationErrors(['email']);
+    }
+
     public function test_it_rejects_updates_for_memberships_that_are_currently_administrator(): void
     {
         [$admin, $church] = $this->seedMembership('administrator', 'admin@central.test', 'igreja-central');
@@ -178,7 +226,7 @@ class UpdateChurchUserTest extends TestCase
             ->withHeader('Authorization', 'Bearer '.$this->createInternalJwt($admin->id, $church->id, ['administrator'], 'session-update-5'))
             ->patchJson("/api/v1/church-users/{$membership->id}", [])
             ->assertUnprocessable()
-            ->assertJsonPath('message', 'Informe pelo menos perfil ou status para atualizar.')
+            ->assertJsonPath('message', 'Informe pelo menos um dado para atualizar.')
             ->assertJsonValidationErrors(['payload']);
     }
 

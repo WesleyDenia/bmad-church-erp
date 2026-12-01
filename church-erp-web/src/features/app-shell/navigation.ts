@@ -4,7 +4,9 @@ import {
   appAreaLinks as appAreaLinksRuntime,
   canAccessAppArea as canAccessAppAreaRuntime,
   getAccessibleAppAreaLinks as getAccessibleAppAreaLinksRuntime,
+  getAppPageTitle as getAppPageTitleRuntime,
   getChurchRoleLabel as getChurchRoleLabelRuntime,
+  isPublicAppRoute as isPublicAppRouteRuntime,
 } from "@/features/app-shell/navigation-policy.js";
 
 export const appAreaLinks: AppAreaLink[] = appAreaLinksRuntime;
@@ -24,4 +26,12 @@ export function canAccessAppArea(
 
 export function getChurchRoleLabel(role: ChurchRole): string {
   return getChurchRoleLabelRuntime(role);
+}
+
+export function getAppPageTitle(pathname: string): string {
+  return getAppPageTitleRuntime(pathname);
+}
+
+export function isPublicAppRoute(pathname: string): boolean {
+  return isPublicAppRouteRuntime(pathname);
 }

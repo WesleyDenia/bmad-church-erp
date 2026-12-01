@@ -11,6 +11,9 @@ export function Dialog({
   return <DialogPrimitive.Root {...props}>{children}</DialogPrimitive.Root>;
 }
 
+export const DialogTrigger = DialogPrimitive.Trigger;
+export const DialogClose = DialogPrimitive.Close;
+
 export function DialogContent({
   children,
   className,
@@ -21,7 +24,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,42,0.56)] backdrop-blur-[2px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[2rem] border border-[rgba(15,118,110,0.16)] bg-[linear-gradient(180deg,_rgba(255,255,255,0.98),_rgba(240,253,250,0.92))] p-6 shadow-[0_24px_80px_rgba(15,23,42,0.24)] outline-none",
+          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-surface)] bg-[color:var(--color-surface)] p-6 shadow-[0_24px_80px_rgba(23,42,40,0.24)] outline-none",
           className,
         )}
         {...props}

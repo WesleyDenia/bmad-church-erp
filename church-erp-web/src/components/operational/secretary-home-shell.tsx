@@ -6,6 +6,7 @@ import { CommunicationPendingBlock } from "@/components/operational/communicatio
 import { EventScheduleBlock } from "@/components/operational/event-schedule-block";
 import { PeopleFollowupBlock } from "@/components/operational/people-followup-block";
 import { WeeklyChecklistBlock } from "@/components/operational/weekly-checklist-block";
+import { Surface } from "@/components/design-system/surface";
 import { Button } from "@/components/ui/button";
 import type {
   SecretaryHome,
@@ -65,11 +66,8 @@ function QuickActions({ home }: { home: SecretaryHome | null }) {
   const actions = home?.quick_actions ?? [];
 
   return (
-    <section className="rounded-md border border-[color:var(--color-border)] bg-white p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--color-accent)]">
-        Atalhos
-      </p>
-      <h2 className="mt-3 text-xl font-semibold text-[color:var(--color-foreground)]">
+    <Surface className="p-5">
+      <h2 className="text-xl font-semibold text-[color:var(--color-foreground)]">
         Acoes da rotina
       </h2>
       <div className="mt-5 grid gap-3">
@@ -92,7 +90,7 @@ function QuickActions({ home }: { home: SecretaryHome | null }) {
           </div>
         ))}
       </div>
-    </section>
+    </Surface>
   );
 }
 
@@ -192,13 +190,10 @@ export function SecretaryHomeShell() {
   const hasError = uiState.state === "server_error";
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-6 py-10 sm:px-10 lg:px-12">
-      <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="rounded-md border border-[color:var(--color-border)] bg-white p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--color-accent)]">
-            Secretaria
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold text-[color:var(--color-foreground)] sm:text-4xl">
+    <main className="flex min-h-0 w-full flex-col py-4 sm:py-6 lg:py-8">
+      <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <Surface className="p-6 sm:p-8">
+          <h1 className="text-3xl font-semibold text-[color:var(--color-foreground)] sm:text-4xl">
             Rotina operacional
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-[color:var(--color-muted)]" aria-live="polite">
@@ -210,13 +205,13 @@ export function SecretaryHomeShell() {
                   ? uiState.message ?? "Falha tecnica ao carregar a secretaria."
                   : "Pendencias, visitantes e proximos passos carregados da fonte real da igreja."}
           </p>
-        </div>
+        </Surface>
 
         {!isDenied && <QuickActions home={uiState.home} />}
       </section>
 
       {!isDenied && (
-        <section className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(22rem,0.8fr)]">
           <PeopleFollowupBlock
             pending={uiState.home?.people_pending_items ?? null}
             visitors={uiState.home?.recent_visitors ?? null}

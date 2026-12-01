@@ -1,13 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --color-background: #f3efe6;
-  --color-foreground: #172033;
-  --color-muted: #516074;
-  --color-accent: #0f766e;
-  --color-border: rgba(23, 32, 51, 0.12);
-  --font-sans: var(--font-instrument-sans);
-  --font-display: var(--font-fraunces);
+  --color-background: #f4f7f5;
+  --color-foreground: #172a28;
+  --color-muted: #5d706d;
+  --color-surface: #ffffff;
+  --color-surface-muted: #edf2ef;
+  --color-accent: #0e766e;
+  --color-accent-hover: #095f59;
+  --color-border: #d9e3df;
+  --color-sidebar: #071f1c;
+  --color-sidebar-foreground: #f4fbf8;
+  --color-sidebar-muted: #c1d5d0;
+  --color-sidebar-active: rgba(255, 255, 255, 0.14);
+  --radius-control: 0.75rem;
+  --radius-surface: 1rem;
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -17,6 +26,18 @@
   --color-accent: var(--color-accent);
   --color-border: var(--color-border);
   --font-sans: var(--font-sans);
+  /*
+   * Accessibility-first type roles for the operational interface:
+   * - helper/meta: 14px / 20px
+   * - labels, controls and secondary copy: 16px / 24px
+   * - body copy: 17px / 27px
+   */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6875rem;
 }
 
 * {
@@ -25,21 +46,54 @@
 
 html {
   min-height: 100%;
-  background:
-    radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 24rem),
-    linear-gradient(180deg, #fffaf1 0%, #f3efe6 52%, #ebe4d6 100%);
+  background: var(--color-background);
 }
 
 body {
   min-height: 100vh;
+  background: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(15, 118, 110, 0.22);
+  color: var(--color-foreground);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display), serif;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+* {
+  scrollbar-color: #a9bcb6 var(--color-surface-muted);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid var(--color-surface-muted);
+  border-radius: 999px;
+  background: #a9bcb6;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--color-surface-muted);
 }
 
 @media print {

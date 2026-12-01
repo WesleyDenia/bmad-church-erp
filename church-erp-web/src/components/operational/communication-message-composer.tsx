@@ -394,7 +394,7 @@ export function CommunicationMessageComposer({
 
   return (
     <Surface className="mt-6 p-6 sm:p-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <div className="grid content-start gap-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--color-accent)]">

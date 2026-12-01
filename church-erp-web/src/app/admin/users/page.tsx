@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { AccessDeniedPanel } from "@/components/operational/access-denied-panel";
-import { ChurchUserCreateForm } from "@/components/operational/church-user-create-form";
 import { ChurchUserManagementPanel } from "@/components/operational/church-user-management-panel";
 import {
   buildInternalBffRequestHeaders,
@@ -181,8 +180,7 @@ export default async function AdminUsersPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-6 py-12">
-      <ChurchUserCreateForm />
+    <main className="flex min-h-0 w-full flex-col gap-6 py-4 sm:gap-8 sm:py-6 lg:py-8">
       <ChurchUserManagementPanel
         initialUsers={usersResult.ok ? usersResult.users : []}
         initialStatus={usersResult.ok ? undefined : "server_error"}

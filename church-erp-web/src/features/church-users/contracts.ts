@@ -25,6 +25,10 @@ export type CreateChurchUserPayload = {
 };
 
 export type UpdateChurchUserPayload = {
+  name?: string;
+  email?: string;
+  password?: string;
+  password_confirmation?: string;
   role?: ChurchUserRole;
   status?: ChurchUserStatus;
 };

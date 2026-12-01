@@ -354,8 +354,8 @@ export function TreasuryHomeShell() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-6 py-10 sm:px-10 lg:px-12">
-      <section className="grid gap-6 lg:grid-cols-[1.45fr_0.95fr]">
+    <main className="flex min-h-0 w-full flex-col py-4 sm:py-6 lg:py-8">
+      <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(22rem,0.95fr)]">
         <WeeklyPriorityBlock
           title={treasury_home_view_model.weekly_priority_block?.title ?? "Organize a rotina e prepare o fechamento da semana."}
           summary={treasury_home_view_model.weekly_priority_block?.summary ?? "Acompanhe as acoes prioritarias para manter a saude financeira e a transparencia da igreja."}
@@ -402,7 +402,7 @@ export function TreasuryHomeShell() {
         </div>
       </section>
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-3">
+      <section className="mt-6 grid gap-6 xl:grid-cols-2 2xl:grid-cols-3">
         <div id="pendencias">
           <OperationalPendingBlock
             state={pendingState}
