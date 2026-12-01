@@ -5,16 +5,16 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-[color:var(--color-accent)] text-white hover:bg-[#115e59]",
+          "bg-[color:var(--color-accent)] text-white hover:bg-[color:var(--color-accent-hover)]",
         secondary:
-          "border border-[color:var(--color-border)] bg-white text-[color:var(--color-foreground)] hover:bg-[#f7f4ed]",
+          "border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-foreground)] hover:bg-[color:var(--color-surface-muted)]",
         ghost:
-          "text-[color:var(--color-foreground)] hover:bg-[rgba(23,32,51,0.06)]",
+          "text-[color:var(--color-foreground)] hover:bg-[color:var(--color-surface-muted)]",
       },
       size: {
         default: "h-11 px-5 py-2",

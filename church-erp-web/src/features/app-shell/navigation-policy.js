@@ -31,6 +31,14 @@ const roleAwareAppAreaLinks = [
   },
 ];
 
+const publicAppRoutes = [
+  "/login",
+  "/logout",
+  "/onboarding",
+  "/termos",
+  "/termos-de-responsabilidade",
+];
+
 function stripAccessRules(link) {
   return {
     href: link.href,
@@ -40,6 +48,12 @@ function stripAccessRules(link) {
 }
 
 export const appAreaLinks = roleAwareAppAreaLinks.map(stripAccessRules);
+
+export function isPublicAppRoute(pathname) {
+  return typeof pathname === "string" && publicAppRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+}
 
 function normalizeRoles(roleOrRoles) {
   if (!roleOrRoles) {
@@ -92,6 +106,54 @@ export function getAppAreaLabel(area) {
   const areaLink = roleAwareAppAreaLinks.find((link) => link.href === `/${area}`);
 
   return areaLink ? areaLink.label : area;
+}
+
+export function getAppPageTitle(pathname) {
+  if (pathname === "/") {
+    return "Inicio";
+  }
+
+  if (pathname === "/acesso-negado") {
+    return "Acesso restrito";
+  }
+
+  if (pathname.startsWith("/secretaria/membros/")) {
+    if (pathname.endsWith("/editar")) {
+      return "Editar membro";
+    }
+
+    return pathname.endsWith("/novo") ? "Novo membro" : "Membros";
+  }
+
+  if (pathname.startsWith("/secretaria/visitantes/")) {
+    if (pathname.endsWith("/editar")) {
+      return "Editar visitante";
+    }
+
+    return pathname.endsWith("/novo") ? "Novo visitante" : "Visitantes";
+  }
+
+  if (pathname.startsWith("/secretaria/pessoas")) {
+    return "Pessoas";
+  }
+
+  const matchingLink = [...roleAwareAppAreaLinks]
+    .sort((left, right) => right.href.length - left.href.length)
+    .find((link) => pathname === link.href);
+
+  if (matchingLink) {
+    return matchingLink.label;
+  }
+
+  const lastPathSegment = pathname.split("/").filter(Boolean).at(-1);
+
+  if (!lastPathSegment) {
+    return "Church ERP";
+  }
+
+  return decodeURIComponent(lastPathSegment)
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 export function getProtectedAppAreaFromPath(pathname) {

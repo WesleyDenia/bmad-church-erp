@@ -320,8 +320,8 @@ export function LeadershipHomeShell() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-6 py-10 sm:px-10 lg:px-12">
-      <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+    <main className="flex min-h-0 w-full flex-col py-4 sm:py-6 lg:py-8">
+      <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(22rem,0.8fr)]">
         <LeadershipSummaryBlock
           title="Fechamento do periodo"
           summary={
@@ -411,7 +411,7 @@ export function LeadershipHomeShell() {
         </LeadershipSummaryBlock>
       </section>
 
-      <section className="mt-6 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <section className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(22rem,1.05fr)]">
         <LeadershipSummaryBlock
           title="Sinais operacionais"
           summary="A leitura operacional sera completada apos as entregas de pessoas e comunicacao."

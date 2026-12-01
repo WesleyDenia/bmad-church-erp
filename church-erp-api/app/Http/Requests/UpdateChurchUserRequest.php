@@ -15,7 +15,14 @@ class UpdateChurchUserRequest extends FormRequest
     /**
      * @var list<string>
      */
-    private const ALLOWED_FIELDS = ['role', 'status'];
+    private const ALLOWED_FIELDS = [
+        'name',
+        'email',
+        'password',
+        'password_confirmation',
+        'role',
+        'status',
+    ];
 
     public function authorize(): bool
     {
@@ -36,6 +43,9 @@ class UpdateChurchUserRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'name' => ['sometimes', 'required', 'string', 'max:160'],
+            'email' => ['sometimes', 'required', 'email', 'max:255'],
+            'password' => ['sometimes', 'required', 'string', 'min:8', 'confirmed'],
             'role' => ['sometimes', 'required', 'string', Rule::in(CreateChurchUserService::ALLOWED_ROLES)],
             'status' => ['sometimes', 'required', 'string', Rule::in(['active', 'inactive'])],
         ];
@@ -47,6 +57,13 @@ class UpdateChurchUserRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.required' => 'Informe o nome da pessoa usuaria.',
+            'name.max' => 'Use um nome com ate 160 caracteres.',
+            'email.required' => 'Informe o email da pessoa usuaria.',
+            'email.email' => 'Informe um email valido.',
+            'password.required' => 'Informe uma senha.',
+            'password.min' => 'Use uma senha com pelo menos 8 caracteres.',
+            'password.confirmed' => 'A confirmacao da senha precisa ser igual a senha.',
             'role.required' => 'Selecione um perfil basico valido.',
             'role.in' => 'Selecione um perfil basico valido.',
             'status.required' => 'Selecione um status valido.',
@@ -62,22 +79,34 @@ class UpdateChurchUserRequest extends FormRequest
                 $extraFields = array_values(array_diff($fields, self::ALLOWED_FIELDS));
 
                 if ($extraFields !== []) {
-                    $validator->errors()->add('payload', 'Envie apenas perfil e/ou status para atualizar.');
+                    $validator->errors()->add('payload', 'Envie apenas dados de usuario e acesso para atualizar.');
                 }
 
-                if ($fields === [] || (! $this->has('role') && ! $this->has('status'))) {
-                    $validator->errors()->add('payload', 'Informe pelo menos perfil ou status para atualizar.');
+                if ($fields === []) {
+                    $validator->errors()->add('payload', 'Informe pelo menos um dado para atualizar.');
                 }
             },
         ];
     }
 
     /**
-     * @return array{role?: string, status?: string}
+     * @return array{name?: string, email?: string, password?: string, role?: string, status?: string}
      */
-    public function membershipPayload(): array
+    public function updatePayload(): array
     {
         $payload = [];
+
+        if ($this->has('name')) {
+            $payload['name'] = trim((string) $this->string('name'));
+        }
+
+        if ($this->has('email')) {
+            $payload['email'] = trim(mb_strtolower((string) $this->string('email')));
+        }
+
+        if ($this->has('password')) {
+            $payload['password'] = (string) $this->input('password');
+        }
 
         if ($this->has('role')) {
             $payload['role'] = (string) $this->string('role');

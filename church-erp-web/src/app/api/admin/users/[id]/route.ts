@@ -83,6 +83,22 @@ export async function PATCH(
   const { id } = await Promise.resolve(context.params);
   const payload: UpdateChurchUserPayload = {};
 
+  if (typeof requestBody.name === "string") {
+    payload.name = requestBody.name;
+  }
+
+  if (typeof requestBody.email === "string") {
+    payload.email = requestBody.email;
+  }
+
+  if (typeof requestBody.password === "string") {
+    payload.password = requestBody.password;
+  }
+
+  if (typeof requestBody.password_confirmation === "string") {
+    payload.password_confirmation = requestBody.password_confirmation;
+  }
+
   if (typeof requestBody.role === "string") {
     payload.role = requestBody.role;
   }

@@ -30,6 +30,11 @@ import {
   buildInternalBffRequestHeaders,
   resolveInternalBffBaseUrl,
 } from "../src/lib/api/internal-bff.ts";
+import {
+  emptyChurchUserGridFilters,
+  filterAndSortChurchUsers,
+  paginateChurchUsers,
+} from "../src/features/church-users/user-grid.ts";
 
 test("session cookie uses secure transport by default in production and permits explicit HTTP development", () => {
   const restoreEnv = setEnv({ NODE_ENV: "production", AUTH_COOKIE_SECURE: undefined });
@@ -44,6 +49,61 @@ test("session cookie uses secure transport by default in production and permits 
   }
 });
 import { parseSecretaryHomeCommunicationContext } from "../src/features/communications/message-draft.ts";
+
+test("church user grid filters visible draft values, ignores accents, and sorts columns", () => {
+  const users = [
+    {
+      membership_id: 1,
+      user: { id: 1, name: "João Silva", email: "joao@igreja.org" },
+      membership: { role: "treasurer", status: "active" },
+      is_current_user: false,
+    },
+    {
+      membership_id: 2,
+      user: { id: 2, name: "Ana Souza", email: "ana@igreja.org" },
+      membership: { role: "secretary", status: "inactive" },
+      is_current_user: false,
+    },
+  ];
+  const drafts = {
+    2: { role: "leadership", status: "active" },
+  };
+
+  assert.deepEqual(
+    filterAndSortChurchUsers(
+      users,
+      drafts,
+      { ...emptyChurchUserGridFilters, name: "joao" },
+      "name",
+      "asc",
+    ).map((user) => user.membership_id),
+    [1],
+  );
+  assert.deepEqual(
+    filterAndSortChurchUsers(
+      users,
+      drafts,
+      { ...emptyChurchUserGridFilters, role: "lideranca", status: "ativo" },
+      "role",
+      "asc",
+    ).map((user) => user.membership_id),
+    [2],
+  );
+  assert.deepEqual(
+    filterAndSortChurchUsers(
+      users,
+      drafts,
+      emptyChurchUserGridFilters,
+      "email",
+      "desc",
+    ).map((user) => user.membership_id),
+    [1, 2],
+  );
+  assert.deepEqual(
+    paginateChurchUsers(users, 2, 1).map((user) => user.membership_id),
+    [2],
+  );
+});
 
 function setEnv(overrides) {
   const previous = new Map();
@@ -719,6 +779,10 @@ test("BFF route handlers and proxy keep authorization logic outside the browser"
     new URL("../src/components/operational/church-user-management-panel.tsx", import.meta.url),
     "utf8",
   );
+  const adminUsersEditForm = readFileSync(
+    new URL("../src/components/operational/church-user-edit-form.tsx", import.meta.url),
+    "utf8",
+  );
 
   assert.match(proxyFile, /getRouteAccessDecision/);
   assert.match(proxyFile, /buildAccessDeniedPath/);
@@ -751,10 +815,23 @@ test("BFF route handlers and proxy keep authorization logic outside the browser"
   assert.match(financeEntriesRoute, /callLaravel/);
   assert.match(financeEntriesRoute, /financial_category_id/);
   assert.match(adminUsersForm, /fetch\("\/api\/admin\/users"/);
-  assert.match(adminUsersManagementPanel, /fetch\((["`])\/api\/admin\/users\/\$\{/);
-  assert.match(adminUsersManagementPanel, /router\.refresh\(\)/);
   assert.match(adminUsersManagementPanel, /Dialog/);
+  assert.match(adminUsersManagementPanel, /ChurchUserCreateForm/);
+  assert.match(adminUsersManagementPanel, /ChurchUserEditForm/);
+  assert.match(adminUsersManagementPanel, /Editar/);
+  assert.doesNotMatch(adminUsersManagementPanel, /Confirmar ajuste/);
+  assert.match(adminUsersManagementPanel, /church-user-filter-/);
+  assert.match(adminUsersManagementPanel, /displayedUsers/);
+  assert.match(adminUsersManagementPanel, /toggleSort/);
+  assert.match(adminUsersManagementPanel, /TableHeader/);
   assert.match(adminUsersForm, /Select/);
+  assert.match(adminUsersForm, /onUserCreated/);
+  assert.match(adminUsersEditForm, /fetch\("\/api\/admin\/users\/" \+ user\.membership_id/);
+  assert.match(adminUsersEditForm, /method:\s*"PATCH"/);
+  assert.match(adminUsersEditForm, /password_confirmation/);
+  assert.match(adminUsersEditForm, /onUserUpdated/);
+  assert.doesNotMatch(adminUsersForm, /Use o nome como a pessoa deve ver/);
+  assert.doesNotMatch(adminUsersForm, /Perfis liberados neste MVP/);
   assert.match(adminUsersForm, /status === 401/);
   assert.match(adminUsersForm, /session_invalid/);
   assert.match(adminUsersForm, /status === 403/);
