@@ -296,7 +296,7 @@ function AuthenticatedAppShell({
           </div>
         </header>
 
-        <div className="w-full px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</div>
+        <div className={`w-full px-4 sm:px-6 lg:px-10 ${pathname === "/treasury" ? "py-2" : "py-6 lg:py-8"}`}>{children}</div>
       </div>
     </div>
   );

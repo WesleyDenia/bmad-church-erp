@@ -30,6 +30,9 @@ class ListCommunicationTemplatesService
             ->orderByRaw('CASE WHEN church_id IS NULL THEN 0 ELSE 1 END')
             ->get();
 
+        $baseKeys = CommunicationTemplate::query()->whereNull('church_id')
+            ->whereIn('template_key', $templates->pluck('template_key'))->pluck('template_key')->all();
+
         return $templates
             ->groupBy('template_key')
             ->map(function (Collection $group) use ($churchId): CommunicationTemplate {
@@ -41,6 +44,9 @@ class ListCommunicationTemplatesService
                 ['name', 'asc'],
                 ['template_key', 'asc'],
             ])
-            ->values();
+            ->values()
+            ->each(function (CommunicationTemplate $template) use ($baseKeys): void {
+                $template->setAttribute('can_edit', ! in_array($template->template_key, $baseKeys, true));
+            });
     }
 }

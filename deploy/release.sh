@@ -139,6 +139,7 @@ app_compose build "${api_service}" "${web_service}"
 
 echo "Applying database migrations once for ${environment}."
 app_compose run --rm --no-deps "${api_service}" php artisan migrate --force
+app_compose run --rm --no-deps "${api_service}" php artisan db:seed --class=Database\\Seeders\\CommunicationTemplateSeeder --force
 
 state_dir="${project_root}/.deploy-releases"
 state_file="${state_dir}/${environment}.last-success"

@@ -6,6 +6,7 @@ export type CommunicationTemplate = {
   suggested_channel: string;
   status: "active" | "inactive" | string;
   sort_order: number;
+  can_edit: boolean;
 };
 
 export type CommunicationTemplateResponse = {
@@ -21,6 +22,7 @@ export type CommunicationTemplateState =
   | "loading_communication_templates"
   | "templates_loaded"
   | "base_templates_only"
+  | "empty_communication_templates"
   | "denied_or_session_invalid"
   | "server_error";
 
@@ -32,12 +34,14 @@ export const COMMUNICATION_TEMPLATE_ALLOWLIST = [
   "suggested_channel",
   "status",
   "sort_order",
+  "can_edit",
 ] as const;
 
 export const COMMUNICATION_TEMPLATE_STATES = [
   "loading_communication_templates",
   "templates_loaded",
   "base_templates_only",
+  "empty_communication_templates",
   "denied_or_session_invalid",
   "server_error",
 ] as const;
@@ -103,6 +107,7 @@ function normalizeCommunicationTemplate(value: unknown): CommunicationTemplate |
     || typeof template.suggested_channel !== "string"
     || typeof template.status !== "string"
     || typeof template.sort_order !== "number"
+    || typeof template.can_edit !== "boolean"
   ) {
     return null;
   }
@@ -115,5 +120,6 @@ function normalizeCommunicationTemplate(value: unknown): CommunicationTemplate |
     suggested_channel: template.suggested_channel,
     status: template.status,
     sort_order: template.sort_order,
+    can_edit: template.can_edit,
   };
 }

@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Surface } from "@/components/design-system/surface";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CommunicationTemplateEditor } from "@/components/operational/communication-template-editor";
 import { CommunicationMessageComposer } from "@/components/operational/communication-message-composer";
 import { parseSecretaryHomeCommunicationContext } from "@/features/communications/message-draft";
 import {
@@ -42,7 +45,7 @@ function normalizeState(status: number, templates: CommunicationTemplate[]): Com
     return "templates_loaded";
   }
 
-  return "server_error";
+  return "empty_communication_templates";
 }
 
 function StatusMessage({ state, message }: { state: CommunicationTemplateState; message: string | null }) {
@@ -78,6 +81,14 @@ function StatusMessage({ state, message }: { state: CommunicationTemplateState; 
     );
   }
 
+  if (state === "empty_communication_templates") {
+    return (
+      <p className="text-sm leading-7 text-[color:var(--color-muted)]" aria-live="polite">
+        Ainda nao ha modelos de comunicacao disponiveis.
+      </p>
+    );
+  }
+
   return (
     <p className="text-sm leading-7 text-[color:var(--color-muted)]" aria-live="polite">
       Modelos disponiveis para a rotina de comunicacao.
@@ -87,43 +98,33 @@ function StatusMessage({ state, message }: { state: CommunicationTemplateState; 
 
 function TemplateRows({
   templates,
-  selectedTemplateKey,
   onSelectTemplate,
+  onEditTemplate,
 }: {
   templates: CommunicationTemplate[];
-  selectedTemplateKey: string | null;
   onSelectTemplate: (template: CommunicationTemplate) => void;
+  onEditTemplate: (template: CommunicationTemplate) => void;
 }) {
   return (
-    <ul className="mt-6 grid gap-4">
+    <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {templates.map((template) => (
-        <li
-          key={template.template_key}
-          className="grid gap-4 rounded-md border border-[color:var(--color-border)] bg-white p-4 xl:grid-cols-[minmax(0,1fr)_minmax(9rem,12rem)_minmax(9rem,12rem)_auto] xl:items-center"
-        >
-          <div className="min-w-0">
-            <p className="text-base font-semibold text-[color:var(--color-foreground)]">
-              {template.name}
-            </p>
-            <p className="mt-1 text-sm leading-6 text-[color:var(--color-muted)]">
-              {template.short_description}
-            </p>
-          </div>
-          <span className="w-fit rounded-md border border-[color:var(--color-border)] px-3 py-1 text-sm font-semibold text-[color:var(--color-foreground)]">
-            {categoryLabel(template.category)}
-          </span>
-          <span className="text-sm font-medium text-[color:var(--color-foreground)]">
-            {suggestedChannelLabel(template.suggested_channel)}
-          </span>
-          <Button
-            type="button"
-            variant={selectedTemplateKey === template.template_key ? "default" : "secondary"}
-            size="sm"
-            onClick={() => onSelectTemplate(template)}
-            disabled={template.status !== "active"}
-          >
-            {selectedTemplateKey === template.template_key ? "Selecionado" : "Selecionar"}
-          </Button>
+        <li key={template.template_key}>
+          <Card className="flex h-full flex-col border-[#b8ccc5] bg-[#f3f8f6] p-5 sm:p-6">
+            <div className="min-w-0">
+              <h2 className="text-lg font-semibold leading-7 text-[color:var(--color-foreground)]">{template.name}</h2>
+              <p className="mt-2 text-sm leading-6 text-[#3d5752]">{template.short_description}</p>
+            </div>
+            <div className="mt-5 flex flex-1 flex-wrap content-start items-center gap-x-3 gap-y-2 text-sm leading-5">
+              <span className="rounded-md bg-[#dcece6] px-2.5 py-1 font-semibold text-[#164b42]">{categoryLabel(template.category)}</span>
+              <span className="text-[#3d5752]">{suggestedChannelLabel(template.suggested_channel)}</span>
+            </div>
+            <div className="mt-6 grid gap-2 border-t border-[#cbded6] pt-4">
+              <Button type="button" onClick={() => onSelectTemplate(template)} disabled={template.status !== "active"}>
+                Criar mensagem
+              </Button>
+              {template.can_edit ? <Button type="button" variant="secondary" onClick={() => onEditTemplate(template)}>Editar modelo</Button> : null}
+            </div>
+          </Card>
         </li>
       ))}
     </ul>
@@ -143,6 +144,10 @@ export function CommunicationTemplateList() {
     message: null,
   });
   const [selectedTemplate, setSelectedTemplate] = useState<CommunicationTemplate | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<CommunicationTemplate | null>(null);
+  const contextOpenedRef = useRef(false);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [contextTemplateUnavailable, setContextTemplateUnavailable] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -199,6 +204,7 @@ export function CommunicationTemplateList() {
         )) ?? null
         : null;
 
+      if (contextTemplate && !contextOpenedRef.current) { setComposerOpen(true); contextOpenedRef.current = true; }
       setContextTemplateUnavailable(contextResult.state === "communication_context_loaded" && contextTemplate === null);
       setSelectedTemplate((current) => {
         if (contextResult.state === "communication_context_invalid") {
@@ -266,16 +272,15 @@ export function CommunicationTemplateList() {
             </div>
           </div>
 
-          <Button type="button" variant="secondary" onClick={loadTemplates} disabled={uiState.state === "loading_communication_templates"}>
-            {canRetry ? "Tentar novamente" : "Atualizar"}
-          </Button>
+          <Button type="button" onClick={() => { setEditingTemplate(null); setEditorOpen(true); }}>+ Novo Modelo</Button>
         </div>
 
+        {canRetry ? <Button type="button" variant="secondary" className="mt-4" onClick={loadTemplates}>Tentar novamente</Button> : null}
         {hasTemplates ? (
           <TemplateRows
             templates={uiState.templates}
-            selectedTemplateKey={selectedTemplate?.template_key ?? null}
-            onSelectTemplate={setSelectedTemplate}
+            onEditTemplate={(template) => { setEditingTemplate(template); setEditorOpen(true); }}
+            onSelectTemplate={(template) => { setSelectedTemplate(template); setComposerOpen(true); }}
           />
         ) : uiState.state === "loading_communication_templates" ? (
           <div className="mt-6 grid gap-4" aria-hidden="true">
@@ -286,14 +291,32 @@ export function CommunicationTemplateList() {
         ) : null}
       </Surface>
 
-      {hasTemplates ? (
-        <CommunicationMessageComposer
-          key={selectedTemplate?.template_key ?? "no-template"}
-          selectedTemplate={selectedTemplate}
-          secretaryHomeContext={secretaryHomeContext}
-          contextState={effectiveContextState}
-        />
-      ) : null}
+      <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingTemplate ? "Editar modelo" : "Novo modelo"}</DialogTitle>
+            <DialogDescription>{editingTemplate ? "Altere os dados do modelo da sua igreja." : "Crie um modelo para as mensagens da sua igreja."}</DialogDescription>
+          </DialogHeader>
+          {editorOpen ? <CommunicationTemplateEditor template={editingTemplate} onCancel={() => setEditorOpen(false)} onSaved={() => { setEditorOpen(false); void loadTemplates(); }} /> : null}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={composerOpen} onOpenChange={setComposerOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-5xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Preparar mensagem</DialogTitle>
+            <DialogDescription>Escolha uma pessoa e revise a mensagem antes de enviar.</DialogDescription>
+          </DialogHeader>
+          <DialogClose asChild><Button type="button" variant="secondary" className="absolute right-6 top-6" aria-label="Fechar preparacao">Fechar</Button></DialogClose>
+          {composerOpen && selectedTemplate ? (
+            <CommunicationMessageComposer
+              key={selectedTemplate.template_key}
+              selectedTemplate={selectedTemplate}
+              secretaryHomeContext={selectedTemplate.template_key === secretaryHomeContext?.template_key ? secretaryHomeContext : null}
+              contextState={effectiveContextState}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

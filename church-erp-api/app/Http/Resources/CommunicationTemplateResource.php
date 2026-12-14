@@ -20,6 +20,7 @@ class CommunicationTemplateResource extends JsonResource
             'suggested_channel' => (string) $this->resource->suggested_channel,
             'status' => (string) $this->resource->status,
             'sort_order' => (int) $this->resource->sort_order,
+            'can_edit' => $this->resource->can_edit ?? $this->resource->canBeEdited(),
         ];
     }
 }

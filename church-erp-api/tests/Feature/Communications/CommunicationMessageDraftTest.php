@@ -138,6 +138,39 @@ class CommunicationMessageDraftTest extends TestCase
         }
     }
 
+    public function test_template_creation_and_editing_are_scoped_and_can_prepare_a_draft(): void
+    {
+        [$user, $church] = $this->seedMembership('secretary', 'edit@example.com', 'edit-church');
+        [$otherUser, $otherChurch] = $this->seedMembership('secretary', 'other-edit@example.com', 'other-edit-church');
+        $this->createTemplate(null, ['template_key' => 'base_editavel', 'body_template' => 'Base {{nome}}']);
+        $auth = 'Bearer '.$this->createInternalJwt($user->id, $church->id, ['secretary'], 'edit-session');
+        $otherAuth = 'Bearer '.$this->createInternalJwt($otherUser->id, $otherChurch->id, ['secretary'], 'other-edit-session');
+        $payload = ['name' => 'Acolhimento local', 'short_description' => 'Descricao', 'category' => 'other', 'body_template' => 'Ola {{nome}}'];
+
+        $created = $this->withHeader('Authorization', $auth)->postJson('/api/v1/communications/templates', $payload)->assertCreated();
+        $key = $created->json('data.template_key');
+        $this->assertDatabaseHas('communication_templates', ['church_id' => $church->id, 'template_key' => $key, 'body_template' => 'Ola {{nome}}']);
+        $this->withHeader('Authorization', $otherAuth)->getJson('/api/v1/communications/templates/'.$key)->assertNotFound();
+        $this->withHeader('Authorization', $otherAuth)->patchJson('/api/v1/communications/templates/'.$key, $payload)->assertNotFound();
+        $this->withHeader('Authorization', $auth)->patchJson('/api/v1/communications/templates/base_editavel', $payload)->assertForbidden();
+        $this->assertDatabaseHas('communication_templates', ['church_id' => null, 'template_key' => 'base_editavel', 'body_template' => 'Base {{nome}}']);
+        $this->assertDatabaseMissing('communication_templates', ['church_id' => $church->id, 'template_key' => 'base_editavel']);
+        $this->createTemplate($church->id, ['template_key' => 'base_editavel', 'body_template' => 'Versao anterior']);
+        $this->withHeader('Authorization', $auth)->patchJson('/api/v1/communications/templates/base_editavel', $payload)->assertForbidden();
+        $this->assertDatabaseHas('communication_templates', ['church_id' => $church->id, 'template_key' => 'base_editavel', 'body_template' => 'Versao anterior']);
+        $this->withHeader('Authorization', $auth)->getJson('/api/v1/communications/templates/'.$key)->assertJsonPath('data.can_edit', true);
+        $this->withHeader('Authorization', $auth)->getJson('/api/v1/communications/templates/base_editavel')->assertJsonPath('data.can_edit', false);
+        $this->withHeader('Authorization', $otherAuth)->getJson('/api/v1/communications/templates/base_editavel')->assertJsonPath('data.body_template', 'Base {{nome}}');
+        $this->withHeader('Authorization', $auth)->patchJson('/api/v1/communications/templates/'.$key, [...$payload, 'body_template' => 'Bem-vinda {{nome}}'])->assertOk();
+        $person = $this->createPerson($church->id, ['person_type' => 'visitor', 'status' => 'new', 'display_name' => 'Ana']);
+        $this->withHeader('Authorization', $auth)->postJson('/api/v1/communications/message-drafts', ['template_key' => $key, 'person_type' => 'visitor', 'person_id' => $person->id])->assertOk()->assertJsonPath('data.draft.message_body', 'Bem-vinda Ana');
+        $this->withHeader('Authorization', $auth)->postJson('/api/v1/communications/templates', [...$payload, 'church_id' => $otherChurch->id])->assertUnprocessable();
+        $this->withHeader('Authorization', $auth)->postJson('/api/v1/communications/templates', [...$payload, 'body_template' => ''])->assertUnprocessable();
+        [$forbiddenUser, $forbiddenChurch] = $this->seedMembership('treasurer', 'forbidden-edit@example.com', 'forbidden-edit');
+        $forbiddenAuth = 'Bearer '.$this->createInternalJwt($forbiddenUser->id, $forbiddenChurch->id, ['treasurer'], 'forbidden-edit');
+        $this->withHeader('Authorization', $forbiddenAuth)->postJson('/api/v1/communications/templates', $payload)->assertForbidden();
+    }
+
     public function test_missing_contact_needs_update_unknown_placeholder_and_fallback_are_reported(): void
     {
         [$user, $church] = $this->seedMembership('secretary', 'secretaria@example.com', 'igreja-central');

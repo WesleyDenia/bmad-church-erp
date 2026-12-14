@@ -77,7 +77,18 @@ function validateSameOrigin(request: Request): CommunicationMessageDraftErrorRes
     return null;
   }
 
-  if (origin !== new URL(request.url).origin) {
+  const requestUrl = new URL(request.url);
+  const host = request.headers.get("host") ?? requestUrl.host;
+  const protocol = request.headers.get("x-forwarded-proto") ?? requestUrl.protocol.slice(0, -1);
+  let originUrl: URL;
+
+  try {
+    originUrl = new URL(origin);
+  } catch {
+    return buildSafeBody(422);
+  }
+
+  if (originUrl.host !== host || originUrl.protocol !== `${protocol}:`) {
     return {
       message: "Revise os dados para preparar a mensagem.",
     };

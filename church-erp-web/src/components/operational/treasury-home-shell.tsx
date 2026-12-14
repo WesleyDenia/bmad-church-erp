@@ -4,9 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { ClosingStatusBlock } from "@/components/operational/closing-status-block";
 import { OperationalPendingBlock } from "@/components/operational/operational-pending-block";
 import { PayablesReceivablesBlock } from "@/components/operational/payables-receivables-block";
-import { QuickActionRail } from "@/components/operational/quick-action-rail";
-import { TreasuryEntryForm } from "@/components/operational/treasury-entry-form";
 import { WeeklyPriorityBlock } from "@/components/operational/weekly-priority-block";
+import { QuickActionRail } from "@/components/operational/quick-action-rail";
+import { FinanceDashboard } from "@/components/operational/finance-dashboard";
+import { FinancePendingCard } from "@/components/operational/finance-pending-card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TreasuryEntryForm } from "@/components/operational/treasury-entry-form";
 import type {
   ClosingDetailsUiState,
   ClosingSummaryUiState,
@@ -39,7 +42,8 @@ import { treasury_home_view_model } from "@/features/treasury/home-view-model";
 export function TreasuryHomeShell() {
   const quickActionRail = treasury_home_view_model.quick_action_rail;
   const operationalPendingBlock = treasury_home_view_model.operational_pending_block;
-  const quickActions = quickActionRail?.actions ?? [];
+  const [tab, setTab] = useState("general");
+  const [dashboardRevision, setDashboardRevision] = useState(0);
   const [pendingItems, setPendingItems] = useState<FinancialPendingItemRecord[]>([]);
   const [closingSummary, setClosingSummary] = useState<ClosingSummaryUiState>(
     buildInitialClosingSummaryState,
@@ -292,6 +296,7 @@ export function TreasuryHomeShell() {
   }, [closingSummary.summary]);
 
   const refreshClosingAfterEntryMutation = useCallback(async (): Promise<void> => {
+    setDashboardRevision((value) => value + 1);
     const shouldReloadDetails = shouldReloadClosingDetailsAfterEntryMutation(
       closingDetails.state,
     );
@@ -310,6 +315,17 @@ export function TreasuryHomeShell() {
       await loadClosingDetails(undefined, nextSummary);
     }
   }, [closingDetails.state, loadClosingDetails, loadClosingSummary]);
+
+  useEffect(() => {
+    const navigateToAnchor = () => {
+      const hash = window.location.hash;
+      if (hash === "#lancamento-rapido") setTab("income");
+      else if (["#pendencias", "#fechamento", "#fluxo-financeiro"].includes(hash)) setTab("reports");
+    };
+    navigateToAnchor();
+    window.addEventListener("hashchange", navigateToAnchor);
+    return () => window.removeEventListener("hashchange", navigateToAnchor);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -346,62 +362,49 @@ export function TreasuryHomeShell() {
     );
 
   function handleSelectPendingItem(itemId: string) {
+    const item = pendingItems.find((candidate) => candidate.id === itemId);
+    if (item) setTab(item.financial_entry.entry_type === "income" ? "income" : "expense");
     setPendingSelectionState((current) => activatePendingItemSelection(current, itemId));
-    document.getElementById("lancamento-rapido")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
   }
 
   return (
-    <main className="flex min-h-0 w-full flex-col py-4 sm:py-6 lg:py-8">
-      <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(22rem,0.95fr)]">
-        <WeeklyPriorityBlock
-          title={treasury_home_view_model.weekly_priority_block?.title ?? "Organize a rotina e prepare o fechamento da semana."}
-          summary={treasury_home_view_model.weekly_priority_block?.summary ?? "Acompanhe as acoes prioritarias para manter a saude financeira e a transparencia da igreja."}
-          priority_level={
-            treasury_home_view_model.weekly_priority_block?.priority_level ?? "media"
-          }
-          primary_action_label={
-            treasury_home_view_model.weekly_priority_block?.primary_action_label ?? "Revisar movimentos"
-          }
-          primary_action_href={
-            treasury_home_view_model.weekly_priority_block?.primary_action_href ?? "/treasury#pendencias"
-          }
-          secondary_action_label={
-            treasury_home_view_model.weekly_priority_block?.secondary_action_label ?? "Ver fechamento"
-          }
-          secondary_action_href={
-            treasury_home_view_model.weekly_priority_block?.secondary_action_href ?? "/treasury#fechamento"
-          }
-        />
-
-        <div id="lancamento-rapido" className="space-y-6">
-          <QuickActionRail
-            actions={quickActions}
-            empty_state={quickActionRail?.empty_state ?? {
+    <main className="flex min-h-0 w-full flex-col py-1">
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList aria-label="Áreas do financeiro">
+          <TabsTrigger value="general">Geral</TabsTrigger>
+          <TabsTrigger value="income">Receitas</TabsTrigger>
+          <TabsTrigger value="expense">Despesas</TabsTrigger>
+          <TabsTrigger value="reports">Relatórios</TabsTrigger>
+        </TabsList>
+        <TabsContent value="general" className="mt-3"><FinanceDashboard revision={dashboardRevision} pending={<FinancePendingCard state={pendingState} items={pendingPresentation.items} onRetry={() => void loadPendingItems()} onSelectItem={handleSelectPendingItem} onViewReports={() => setTab("reports")} />} /></TabsContent>
+        <TabsContent value="income">          <div id="lancamento-rapido">
+            <TreasuryEntryForm
+              key={tab}
+              entryType={tab === "income" ? "income" : "expense"}
+              pendingSelection={resolvePendingItemSelection(selectedPendingItem, pendingSelectionState.activationKey)}
+              onEntryMutation={refreshClosingAfterEntryMutation}
+              onPendingResolution={() => { setPendingSelectionState(clearPendingItemSelection); return loadPendingItems(); }}
+              onPendingSelectionCleared={() => setPendingSelectionState(clearPendingItemSelection)}
+            />
+          </div></TabsContent>
+        <TabsContent value="expense">          <div id="lancamento-rapido">
+            <TreasuryEntryForm
+              key={tab}
+              entryType={tab === "income" ? "income" : "expense"}
+              pendingSelection={resolvePendingItemSelection(selectedPendingItem, pendingSelectionState.activationKey)}
+              onEntryMutation={refreshClosingAfterEntryMutation}
+              onPendingResolution={() => { setPendingSelectionState(clearPendingItemSelection); return loadPendingItems(); }}
+              onPendingSelectionCleared={() => setPendingSelectionState(clearPendingItemSelection)}
+            />
+          </div></TabsContent>
+        <TabsContent value="reports">
+          <div className="grid gap-6 xl:grid-cols-2">
+            <WeeklyPriorityBlock {...treasury_home_view_model.weekly_priority_block} />
+            <QuickActionRail actions={quickActionRail?.actions ?? []} empty_state={quickActionRail?.empty_state ?? {
               summary: "Ainda nao ha acoes rapidas configuradas para este periodo.",
-              cta_label: "Abrir lancamento",
-              href: "/treasury#lancamento-rapido"
-            }}
-          />
-          <TreasuryEntryForm
-            pendingSelection={resolvePendingItemSelection(
-              selectedPendingItem,
-              pendingSelectionState.activationKey,
-            )}
-            onEntryMutation={refreshClosingAfterEntryMutation}
-            onPendingResolution={() => {
-              setPendingSelectionState(clearPendingItemSelection);
-              return loadPendingItems();
-            }}
-            onPendingSelectionCleared={() => {
-              setPendingSelectionState(clearPendingItemSelection);
-            }}
-          />
-        </div>
-      </section>
-
+              cta_label: "Abrir lancamento", href: "/treasury#lancamento-rapido"
+            }} />
+          </div>
       <section className="mt-6 grid gap-6 xl:grid-cols-2 2xl:grid-cols-3">
         <div id="pendencias">
           <OperationalPendingBlock
@@ -453,6 +456,8 @@ export function TreasuryHomeShell() {
           />
         </div>
       </section>
+        </TabsContent>
+      </Tabs>
     </main>
   );
 }

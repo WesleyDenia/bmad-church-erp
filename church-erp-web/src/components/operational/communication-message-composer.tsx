@@ -1,11 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Surface } from "@/components/design-system/surface";
 import { CommunicationMessageHandoffActions } from "@/components/operational/communication-message-handoff-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { CommunicationTemplate } from "@/features/communications/communication-template";
 import {
@@ -93,6 +91,8 @@ export function CommunicationMessageComposer({
     draftRevision: 0,
     draftEditMessage: null,
   });
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const abortRef = useRef<AbortController | null>(null);
   const draftRequestRef = useRef(0);
 
@@ -168,24 +168,9 @@ export function CommunicationMessageComposer({
 
       setComposer((current) => {
         const currentPersonStillVisible = normalized.data.some((person) => personKey(person) === current.selectedPersonKey);
-        const nextPersonKey = secretaryHomeContext
-          ? contextPersonKey(secretaryHomeContext)
-          : currentPersonStillVisible ? current.selectedPersonKey : "";
+        const nextPersonKey = current.selectedPersonKey && (currentPersonStillVisible || (secretaryHomeContext && current.selectedPersonKey === contextPersonKey(secretaryHomeContext)))
+          ? current.selectedPersonKey : "";
         const hasLoadedContext = secretaryHomeContext && selectedTemplate?.template_key === secretaryHomeContext.template_key;
-
-        if (contextState === "communication_context_invalid") {
-          return {
-            ...current,
-            state: "communication_context_invalid",
-            people: normalized.data,
-            selectedPersonKey: "",
-            draft: null,
-            draftText: "",
-            draftRevision: current.draftRevision + 1,
-            draftEditMessage: null,
-            message: "O contexto informado nao pode ser usado. Escolha uma pessoa manualmente.",
-          };
-        }
 
         const preserveDraft = shouldPreserveCommunicationDraftForPerson(
           current.selectedPersonKey,
@@ -227,7 +212,7 @@ export function CommunicationMessageComposer({
         message: "Nao foi possivel carregar as pessoas agora.",
       }));
     }
-  }, [contextState, secretaryHomeContext, selectedTemplate]);
+  }, [secretaryHomeContext, selectedTemplate]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -239,11 +224,19 @@ export function CommunicationMessageComposer({
     };
   }, [loadPeople]);
 
-  function handlePersonChange(value: string): void {
+  useEffect(() => {
+    if (composer.selectedPersonKey || !suggestionsOpen) return;
+    const timer = setTimeout(() => void loadPeople(composer.query), 300);
+    return () => clearTimeout(timer);
+  }, [composer.query, composer.selectedPersonKey, suggestionsOpen, loadPeople]);
+
+  function handlePersonChange(value: string, label = ""): void {
     draftRequestRef.current += 1;
+    abortRef.current?.abort();
     setComposer((current) => ({
       ...current,
       selectedPersonKey: value,
+      query: label,
       state: hasTemplateAndPerson(selectedTemplate, value) ? "ready_to_prepare_message" : "validation_error",
       draft: null,
       draftText: "",
@@ -389,11 +382,10 @@ export function CommunicationMessageComposer({
   const canPrepare = selectedTemplate !== null && parsePersonKey(composer.selectedPersonKey) !== null && !isGenerating;
   const hasContextSelection = secretaryHomeContext !== null
     && composer.selectedPersonKey === contextPersonKey(secretaryHomeContext);
-  const shouldShowContextOption = hasContextSelection && selectedPerson === null;
   const canShowHandoff = canPresentCommunicationHandoff(composer.state, composer.draft !== null);
 
   return (
-    <Surface className="mt-6 p-6 sm:p-8">
+    <div className="mt-6">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <div className="grid content-start gap-5">
           <div>
@@ -408,45 +400,52 @@ export function CommunicationMessageComposer({
             </p>
           </div>
 
-          <div className="grid gap-3">
-            <label className="text-sm font-semibold text-[color:var(--color-foreground)]" htmlFor="message-person-search">
-              Buscar pessoa
-            </label>
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <Input
-                id="message-person-search"
-                value={composer.query}
-                onChange={(event) => setComposer((current) => ({ ...current, query: event.target.value }))}
-                placeholder="Nome do membro ou visitante"
-              />
-              <Button type="button" variant="secondary" onClick={() => void loadPeople(composer.query)} disabled={isLoadingPeople}>
-                Buscar
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid gap-3">
-            <label className="text-sm font-semibold text-[color:var(--color-foreground)]" htmlFor="message-person-select">
-              Pessoa
-            </label>
-            <Select
-              id="message-person-select"
-              value={composer.selectedPersonKey}
-              onChange={(event) => handlePersonChange(event.target.value)}
-              disabled={isLoadingPeople || (composer.people.length === 0 && !hasContextSelection)}
-            >
-              <option value="">{isLoadingPeople ? "Carregando pessoas" : "Selecione uma pessoa"}</option>
-              {shouldShowContextOption ? (
-                <option value={composer.selectedPersonKey}>
-                  Pendencia da secretaria carregada
-                </option>
-              ) : null}
-              {composer.people.map((person) => (
-                <option key={personKey(person)} value={personKey(person)}>
-                  {person.display_name} - {person.person_type_label} - {person.status_label}
-                </option>
-              ))}
-            </Select>
+          <div className="relative grid gap-2">
+            <label className="text-sm font-semibold text-[color:var(--color-foreground)]" htmlFor="message-person-search">Pessoa</label>
+            <Input
+              id="message-person-search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={suggestionsOpen}
+              aria-controls="message-person-options"
+              aria-activedescendant={suggestionsOpen && activeIndex >= 0 ? `message-person-option-${activeIndex}` : undefined}
+              autoComplete="off"
+              value={composer.query || (hasContextSelection ? selectedPerson?.display_name ?? "Pendencia da secretaria carregada" : "")}
+              placeholder="Digite o nome do membro ou visitante"
+              onFocus={() => setSuggestionsOpen(true)}
+              onBlur={() => setSuggestionsOpen(false)}
+              onChange={(event) => {
+                const value = event.target.value;
+                handlePersonChange("", value);
+                setSuggestionsOpen(true);
+                setActiveIndex(-1);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowDown") { event.preventDefault(); setSuggestionsOpen(true); setActiveIndex((index) => Math.min(index + 1, composer.people.length - 1)); }
+                if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex((index) => Math.max(index - 1, 0)); }
+                if (event.key === "Escape") setSuggestionsOpen(false);
+                if (event.key === "Enter" && suggestionsOpen && activeIndex >= 0 && composer.people[activeIndex]) {
+                  event.preventDefault();
+                  const person = composer.people[activeIndex];
+                  handlePersonChange(personKey(person), person.display_name);
+                  setSuggestionsOpen(false);
+                }
+              }}
+            />
+            {suggestionsOpen ? (
+              <div id="message-person-options" role="listbox" aria-label="Pessoas encontradas" className="absolute top-full z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-lg">
+                {composer.people.map((person, index) => (
+                  <div id={`message-person-option-${index}`} role="option" aria-selected={index === activeIndex} key={personKey(person)}
+                    className={`cursor-pointer px-3 py-2 text-sm ${index === activeIndex ? "bg-[#e6f2ef]" : "hover:bg-[#f1f7f5]"}`}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => { handlePersonChange(personKey(person), person.display_name); setSuggestionsOpen(false); }}>
+                    <span className="font-semibold">{person.display_name}</span>
+                    <span className="block text-[color:var(--color-muted)]">{person.person_type_label} - {person.status_label}</span>
+                  </div>
+                ))}
+                {composer.people.length === 0 ? <p className="px-3 py-2 text-sm text-[color:var(--color-muted)]">{isLoadingPeople ? "Buscando pessoas..." : "Nenhuma pessoa encontrada."}</p> : null}
+              </div>
+            ) : null}
           </div>
 
           {selectedPerson ? (
@@ -516,6 +515,6 @@ export function CommunicationMessageComposer({
           )}
         </div>
       </div>
-    </Surface>
+    </div>
   );
 }

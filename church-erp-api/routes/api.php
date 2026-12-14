@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\ListFinancialPendingItemsController;
 use App\Http\Controllers\Api\V1\ListPeopleController;
 use App\Http\Controllers\Api\V1\LoginController;
 use App\Http\Controllers\Api\V1\LogoutController;
+use App\Http\Controllers\Api\V1\ManageCommunicationTemplatesController;
 use App\Http\Controllers\Api\V1\ShowFinancialClosingSummaryController;
 use App\Http\Controllers\Api\V1\ShowLeadershipClosingSummaryController;
 use App\Http\Controllers\Api\V1\ShowMemberController;
@@ -85,6 +86,9 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/communications/templates', ListCommunicationTemplatesController::class)
             ->name('communications.templates.index')
             ->middleware('throttle:communication-templates-read');
+        Route::post('/communications/templates', [ManageCommunicationTemplatesController::class, 'store'])->middleware('throttle:communication-message-drafts');
+        Route::get('/communications/templates/{key}', [ManageCommunicationTemplatesController::class, 'show'])->where('key', '[a-z0-9_:-]{1,80}')->middleware('throttle:communication-templates-read');
+        Route::patch('/communications/templates/{key}', [ManageCommunicationTemplatesController::class, 'update'])->where('key', '[a-z0-9_:-]{1,80}')->middleware('throttle:communication-message-drafts');
         Route::post('/communications/message-drafts', StoreCommunicationMessageDraftController::class)
             ->name('communications.message-drafts.store')
             ->middleware('throttle:communication-message-drafts');

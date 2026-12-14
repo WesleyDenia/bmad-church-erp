@@ -48,11 +48,13 @@ test("communication template contract keeps snake_case fields and strips non-all
     "suggested_channel",
     "status",
     "sort_order",
+    "can_edit",
   ]);
   assert.deepEqual([...COMMUNICATION_TEMPLATE_STATES], [
     "loading_communication_templates",
     "templates_loaded",
     "base_templates_only",
+    "empty_communication_templates",
     "denied_or_session_invalid",
     "server_error",
   ]);
@@ -70,6 +72,7 @@ test("communication template contract keeps snake_case fields and strips non-all
         suggested_channel: "external_handoff",
         status: "active",
         sort_order: 10,
+        can_edit: false,
         created_at: "2026-09-08T00:00:00Z",
       },
     ],
@@ -85,6 +88,7 @@ test("communication template contract keeps snake_case fields and strips non-all
         suggested_channel: "external_handoff",
         status: "active",
         sort_order: 10,
+        can_edit: false,
       },
     ],
   });
@@ -110,7 +114,7 @@ test("communication templates source stays behind BFF and avoids forbidden visib
   assert.match(routeSource, /callLaravel\("\/api\/v1\/communications\/templates"/);
   assert.match(routeSource, /cache:\s*"no-store"/);
   assert.match(routeSource, /AUTH_SESSION_COOKIE_NAME/);
-  assert.doesNotMatch(routeSource, /export async function (POST|PUT|PATCH|DELETE)/);
+  assert.doesNotMatch(routeSource, /export async function (PUT|PATCH|DELETE)/);
   assert.doesNotMatch(contractSource, /\b(id|church_id|church_scope_id|body_template|token|headers|Authorization)\b/);
 
   const visibleSource = [pageSource, componentSource].join("\n");
@@ -119,10 +123,16 @@ test("communication templates source stays behind BFF and avoids forbidden visib
   assert.doesNotMatch(visibleSource, /envio automatico|enviar mensagem/i);
   assert.match(componentSource, /sm:py-6/);
   assert.match(componentSource, /lg:py-8/);
-  assert.match(componentSource, /xl:grid-cols-\[minmax\(0,1fr\)_minmax\(9rem,12rem\)_minmax\(9rem,12rem\)_auto\]/);
+  assert.match(componentSource, /xl:grid-cols-3/);
+  assert.match(componentSource, /<Card/);
+  assert.match(componentSource, /Criar mensagem/);
+  assert.match(componentSource, /template\.can_edit \? <Button/);
+  assert.match(componentSource, /<Button type="button" onClick=\{\(\) => onSelectTemplate\(template\)\}/);
   assert.match(componentSource, /<ul[\s\S]*templates\.map/);
   assert.match(componentSource, /type="button"/);
   assert.match(componentSource, /aria-live="polite"/);
+  assert.match(componentSource, /empty_communication_templates/);
+  assert.match(componentSource, /Ainda nao ha modelos de comunicacao disponiveis\./);
   assert.match(buttonSource, /focus-visible:ring-2/);
 });
 
@@ -246,6 +256,7 @@ test("communication templates BFF reads only the exact session cookie name", asy
             suggested_channel: "external_handoff",
             status: "active",
             sort_order: 10,
+            can_edit: false,
           },
         ],
       }),
@@ -391,4 +402,32 @@ test("communication templates screen exposes message preparation flow after temp
   assert.match(handoffSource, /Copiar mensagem/);
   assert.match(handoffSource, /Partilhar mensagem/);
   assert.doesNotMatch(composerSource, /dangerouslySetInnerHTML|api\/v1|API_BASE_URL|Authorization|Bearer/);
+});
+
+test("template editor BFF validates origin and scope, and forwards create and edit", async () => {
+  const restoreEnv = setEnv({ API_BASE_URL: "http://api.test", INTERNAL_API_AUDIENCE: "church-erp-api", INTERNAL_API_ISSUER: "church-erp-web" });
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  const payload = { name: "Boas vindas", short_description: "Recepcao", category: "other", body_template: "Ola {{nome}}" };
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(JSON.stringify({ data: { template_key: "custom_a", ...payload, suggested_channel: "external_handoff", status: "active", sort_order: 100, can_edit: true, church_id: 7 } }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const { POST } = await import("../src/app/api/communications/templates/route.ts");
+    const { PATCH, GET } = await import("../src/app/api/communications/templates/[key]/route.ts");
+    const headers = { origin: "https://igreja.test", host: "igreja.test", "x-forwarded-proto": "https", cookie: `${AUTH_SESSION_COOKIE_NAME}=runtime-token`, "content-type": "application/json" };
+    const request = (method, body, extraHeaders = {}) => new Request("http://internal:3000/api/communications/templates", { method, headers: { ...headers, ...extraHeaders }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    assert.equal((await POST(request("POST", { ...payload, church_id: 9 }))).status, 422);
+    assert.equal((await POST(request("POST", payload, { origin: "https://evil.test" }))).status, 403);
+    assert.equal(calls.length, 0);
+    assert.equal((await POST(request("POST", payload))).status, 200);
+    const context = { params: Promise.resolve({ key: "custom_a" }) };
+    assert.equal((await PATCH(request("PATCH", payload), context)).status, 200);
+    const read = await GET(request("GET"), context);
+    assert.equal((await read.json()).data.body_template, payload.body_template);
+    assert.equal(calls.length, 3);
+    assert.equal(calls[1].url, "http://api.test/api/v1/communications/templates/custom_a");
+    assert.deepEqual(JSON.parse(calls[1].init.body), payload);
+  } finally { globalThis.fetch = originalFetch; restoreEnv(); }
 });

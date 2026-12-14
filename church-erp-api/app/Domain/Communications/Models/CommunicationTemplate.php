@@ -33,6 +33,11 @@ class CommunicationTemplate extends Model
         ];
     }
 
+    public function canBeEdited(): bool
+    {
+        return ! self::query()->whereNull('church_id')->where('template_key', $this->template_key)->exists();
+    }
+
     /**
      * @return BelongsTo<Church, $this>
      */

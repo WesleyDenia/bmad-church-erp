@@ -259,6 +259,31 @@ test("message draft BFF rejects query and non-json payload before Laravel call",
   }
 });
 
+test("message draft BFF accepts the public host and port forwarded by the local proxy", async () => {
+  const { POST } = await import("../src/app/api/communications/message-drafts/route.ts");
+  const response = await POST(new Request("http://internal:3000/api/communications/message-drafts", {
+    method: "POST",
+    headers: { host: "localhost:8080", origin: "http://localhost:8080", "x-forwarded-proto": "http", "content-type": "application/json" },
+    body: JSON.stringify({ template_key: "aviso_semanal", person_type: "member", person_id: 1 }),
+  }));
+  assert.equal(response.status, 401);
+});
+
+test("message draft BFF rejects a foreign origin behind a proxy", async () => {
+  const { POST } = await import("../src/app/api/communications/message-drafts/route.ts");
+  const response = await POST(new Request("http://internal:3000/api/communications/message-drafts", {
+    method: "POST",
+    headers: {
+      host: "church.example",
+      origin: "https://attacker.example",
+      "x-forwarded-proto": "https",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ template_key: "aviso_semanal", person_type: "member", person_id: 1 }),
+  }));
+  assert.equal(response.status, 422);
+});
+
 test("message draft BFF rejects extra fields before Laravel call", async () => {
   const restoreEnv = setEnv({
     API_BASE_URL: "http://api.test",
@@ -390,9 +415,12 @@ test("message draft BFF calls Laravel with sanitized response handling and exact
   try {
     const { POST } = await import("../src/app/api/communications/message-drafts/route.ts");
     const response = await POST(
-      new Request("http://web.test/api/communications/message-drafts", {
+      new Request("http://internal:3000/api/communications/message-drafts", {
         method: "POST",
         headers: {
+          host: "church.example",
+          origin: "https://church.example",
+          "x-forwarded-proto": "https",
           cookie: `x-${AUTH_SESSION_COOKIE_NAME}=attacker-token; ${AUTH_SESSION_COOKIE_NAME}=runtime-token`,
           "content-type": "application/json",
         },
