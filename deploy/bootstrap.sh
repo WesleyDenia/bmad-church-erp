@@ -130,6 +130,7 @@ if [ "${mode}" = "local" ]; then
   docker compose -f "${script_dir}/docker-compose.local.yml" up -d --build --wait mysql-core
   ensure_database_accounts "${script_dir}/docker-compose.local.yml"
   docker compose -f "${script_dir}/docker-compose.local.yml" run --rm --no-deps api-dev php artisan migrate --force
+  docker compose -f "${script_dir}/docker-compose.local.yml" run --rm --no-deps api-dev php artisan db:seed --class=Database\\Seeders\\CommunicationTemplateSeeder --force
   docker compose -f "${script_dir}/docker-compose.local.yml" up -d --build --wait
   echo "Local environment is ready at http://localhost:8080."
   exit 0

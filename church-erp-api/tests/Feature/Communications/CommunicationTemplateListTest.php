@@ -81,6 +81,7 @@ class CommunicationTemplateListTest extends TestCase
                             'suggested_channel' => 'external_handoff',
                             'status' => 'active',
                             'sort_order' => 10,
+                            'can_edit' => false,
                         ],
                         [
                             'template_key' => 'atualizacao_cadastro',
@@ -90,6 +91,7 @@ class CommunicationTemplateListTest extends TestCase
                             'suggested_channel' => 'external_handoff',
                             'status' => 'active',
                             'sort_order' => 20,
+                            'can_edit' => false,
                         ],
                         [
                             'template_key' => 'aviso_semanal',
@@ -99,6 +101,7 @@ class CommunicationTemplateListTest extends TestCase
                             'suggested_channel' => 'external_handoff',
                             'status' => 'active',
                             'sort_order' => 30,
+                            'can_edit' => false,
                         ],
                         [
                             'template_key' => 'lembrete_evento',
@@ -108,6 +111,7 @@ class CommunicationTemplateListTest extends TestCase
                             'suggested_channel' => 'external_handoff',
                             'status' => 'active',
                             'sort_order' => 40,
+                            'can_edit' => false,
                         ],
                     ],
                 ])
@@ -163,6 +167,7 @@ class CommunicationTemplateListTest extends TestCase
         $response
             ->assertOk()
             ->assertJsonPath('data.0.template_key', 'visitante_primeiro_contato')
+            ->assertJsonPath('data.0.can_edit', false)
             ->assertJsonPath('data.0.name', 'Acolhida da igreja local')
             ->assertJsonPath('data.1.template_key', 'aviso_semanal')
             ->assertJsonMissing(['Global que deve ser substituido', 'Modelo de outra igreja', 'Modelo inativo local', 'Nao deve aparecer.']);

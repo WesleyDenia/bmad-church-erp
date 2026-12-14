@@ -141,3 +141,8 @@ export async function GET(request: Request): Promise<Response> {
     return NextResponse.json(buildSafeBody(500), { status: 500 });
   }
 }
+
+export async function POST(request: Request): Promise<Response> {
+  const { proxyTemplate } = await import("@/app/api/communications/templates/template-proxy");
+  return proxyTemplate(request);
+}

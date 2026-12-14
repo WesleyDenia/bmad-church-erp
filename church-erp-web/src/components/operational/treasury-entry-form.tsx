@@ -90,6 +90,7 @@ function getNextReadyStatus(
 }
 
 type TreasuryEntryFormProps = {
+  entryType?: "income" | "expense";
   pendingSelection?: FinancialPendingItemSelection | null;
   onEntryMutation?: () => void | Promise<void>;
   onPendingResolution?: () => void | Promise<void>;
@@ -97,6 +98,7 @@ type TreasuryEntryFormProps = {
 };
 
 export function TreasuryEntryForm({
+  entryType,
   pendingSelection = null,
   onEntryMutation,
   onPendingResolution,
@@ -109,7 +111,7 @@ export function TreasuryEntryForm({
   const [counterparties, setCounterparties] = useState<FinancialCounterpartyOption[]>([]);
   const [entries, setEntries] = useState<FinancialEntryListItem[]>([]);
   const [form, setForm] = useState<TreasuryEntryFormData>(
-    initialTreasuryEntryFormData,
+    { ...initialTreasuryEntryFormData, entry_type: entryType ?? "income" },
   );
   const [editReason, setEditReason] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -380,6 +382,8 @@ export function TreasuryEntryForm({
     setEditReason("");
     setForm({
       ...resetTreasuryEntryFormData(categories),
+      entry_type: entryType ?? "income",
+      financial_category_id: getDefaultCategoryId(categories, entryType ?? "income"),
     });
     setFieldErrors({});
     setStatus(getTreasuryEntryReadyStatus(categories.length));
@@ -695,7 +699,7 @@ export function TreasuryEntryForm({
               name="entry_type"
               value={form.entry_type}
               onChange={(event) => updateField("entry_type", event.target.value)}
-              disabled={isLoading || isSubmitting}
+              disabled={isLoading || isSubmitting || !!entryType}
             >
               <option value="income">Receita</option>
               <option value="expense">Despesa</option>
@@ -897,13 +901,13 @@ export function TreasuryEntryForm({
           </Button>
         </div>
 
-        {entries.length === 0 ? (
+        {entries.filter((entry) => !entryType || entry.entry_type === entryType).length === 0 ? (
           <div className="mt-6 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-white/88 px-5 py-6 text-sm text-[color:var(--color-muted)]">
             Os lancamentos recentes aparecerao aqui assim que o primeiro registro for salvo.
           </div>
         ) : (
           <div className="mt-6 grid gap-4">
-            {entries.map((entry) => (
+            {entries.filter((entry) => !entryType || entry.entry_type === entryType).map((entry) => (
               <article
                 key={entry.id}
                 className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-white/92 p-5"
