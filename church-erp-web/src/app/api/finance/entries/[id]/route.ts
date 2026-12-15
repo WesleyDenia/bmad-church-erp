@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server.js";
 import { callLaravel } from "@/lib/api/client";
+import { isSameOriginMutation } from "@/lib/api/same-origin";
 import { normalizeAuthResponse } from "@/features/auth/auth-response";
 import type {
   FinancialEntryErrorResponse,
@@ -123,4 +124,22 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   return forwardUpdate(request, context.params, "PATCH");
+}
+
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }): Promise<Response> {
+  if (!isSameOriginMutation(request)) return NextResponse.json({ message: "Acesso negado para esta area." }, { status: 403 });
+  const token = readToken(request);
+  if (!token) return NextResponse.json({ message: "Sessao invalida. Entre novamente." }, { status: 401 });
+  let body: { reason?: unknown };
+  try { body = await request.json() as { reason?: unknown }; } catch { return buildInvalidJsonResponse(); }
+  const { id } = await context.params;
+  if (!/^\d+$/.test(id)) return NextResponse.json({ message: "Lancamento invalido." }, { status: 400 });
+  const response = await callLaravel(`/api/v1/finance/entries/${id}`, {
+    method: "DELETE", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ reason: typeof body.reason === "string" ? body.reason : "" }),
+  });
+  const result = await normalizeAuthResponse(response);
+  const nextResponse = NextResponse.json(response.ok ? result.body : buildSafeBody(result.status, result.body), { status: result.status });
+  if (result.status === 401) nextResponse.cookies.set(AUTH_SESSION_COOKIE_NAME, "", { ...buildSessionCookieOptions(), maxAge: 0 });
+  return nextResponse;
 }

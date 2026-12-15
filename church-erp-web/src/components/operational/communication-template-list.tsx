@@ -59,7 +59,7 @@ function StatusMessage({ state, message }: { state: CommunicationTemplateState; 
 
   if (state === "denied_or_session_invalid") {
     return (
-      <p className="text-sm leading-7 text-[#9f1239]" aria-live="polite">
+      <p className="text-sm leading-7 text-[color:var(--color-error)]" aria-live="polite">
         {message ?? "Sessao invalida ou perfil sem acesso."}
       </p>
     );
@@ -67,7 +67,7 @@ function StatusMessage({ state, message }: { state: CommunicationTemplateState; 
 
   if (state === "server_error") {
     return (
-      <p className="text-sm leading-7 text-[#9f1239]" aria-live="polite">
+      <p className="text-sm leading-7 text-[color:var(--color-error)]" aria-live="polite">
         {message ?? "Nao foi possivel carregar os modelos de comunicacao agora."}
       </p>
     );
@@ -109,16 +109,16 @@ function TemplateRows({
     <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {templates.map((template) => (
         <li key={template.template_key}>
-          <Card className="flex h-full flex-col border-[#b8ccc5] bg-[#f3f8f6] p-5 sm:p-6">
+          <Card className="flex h-full flex-col border-[color:var(--color-border-accent)] bg-[color:var(--color-surface-subtle)] p-5 sm:p-6">
             <div className="min-w-0">
               <h2 className="text-lg font-semibold leading-7 text-[color:var(--color-foreground)]">{template.name}</h2>
-              <p className="mt-2 text-sm leading-6 text-[#3d5752]">{template.short_description}</p>
+              <p className="mt-2 text-sm leading-6 text-[color:var(--color-muted)]">{template.short_description}</p>
             </div>
             <div className="mt-5 flex flex-1 flex-wrap content-start items-center gap-x-3 gap-y-2 text-sm leading-5">
-              <span className="rounded-md bg-[#dcece6] px-2.5 py-1 font-semibold text-[#164b42]">{categoryLabel(template.category)}</span>
-              <span className="text-[#3d5752]">{suggestedChannelLabel(template.suggested_channel)}</span>
+              <span className="rounded-md bg-[color:var(--color-accent-soft)] px-2.5 py-1 font-semibold text-[color:var(--color-accent)]">{categoryLabel(template.category)}</span>
+              <span className="text-[color:var(--color-muted)]">{suggestedChannelLabel(template.suggested_channel)}</span>
             </div>
-            <div className="mt-6 grid gap-2 border-t border-[#cbded6] pt-4">
+            <div className="mt-6 grid gap-2 border-t border-[color:var(--color-border)] pt-4">
               <Button type="button" onClick={() => onSelectTemplate(template)} disabled={template.status !== "active"}>
                 Criar mensagem
               </Button>
@@ -265,7 +265,7 @@ export function CommunicationTemplateList() {
                   Pendencia da secretaria carregada para preparacao.
                 </p>
               ) : effectiveContextState === "communication_context_invalid" ? (
-                <p className="mt-2 text-sm leading-7 text-[#9f1239]" aria-live="polite">
+                <p className="mt-2 text-sm leading-7 text-[color:var(--color-error)]" aria-live="polite">
                   O contexto informado nao pode ser usado. Escolha modelo e pessoa manualmente.
                 </p>
               ) : null}
@@ -285,7 +285,7 @@ export function CommunicationTemplateList() {
         ) : uiState.state === "loading_communication_templates" ? (
           <div className="mt-6 grid gap-4" aria-hidden="true">
             {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="h-28 rounded-md border border-[color:var(--color-border)] bg-[#f8faf9]" />
+              <div key={item} className="h-28 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-subtle)]" />
             ))}
           </div>
         ) : null}

@@ -8,11 +8,11 @@ import { expenseBreakdowns } from "@/features/finance/expense-breakdown";
 import type { DashboardBucket } from "@/features/finance/dashboard-period";
 import type { ClosingSummaryDetails, FinancialClosingSummaryResponse } from "@/features/finance/closing-summary";
 
-const colors = ["#0e766e", "#397db3", "#8064a2", "#c0773d", "#699b77", "#aa6c7d", "#75858d"];
+const colors = ["var(--color-chart-1)", "var(--color-chart-2)", "var(--color-chart-3)", "var(--color-chart-4)", "var(--color-chart-5)", "var(--color-chart-6)", "var(--color-chart-7)"];
 const formatAmount = (value: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
-function BreakdownCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return <Card className="min-w-0 p-4"><h2 className="text-base font-semibold">{title}</h2><p className="mt-1 text-sm text-[color:var(--color-muted)]">Despesas no período selecionado</p>{children}</Card>;
+function BreakdownCard({ title, children, className }: { title: string; children: React.ReactNode; className: string }) {
+  return <Card className={`flex min-w-0 flex-col overflow-hidden p-4 ${className}`}><h2 className="text-base font-semibold">{title}</h2><p className="mt-1 text-sm text-[color:var(--color-muted)]">Despesas no período selecionado</p>{children}</Card>;
 }
 
 function ChartState({ state, retry }: { state: "loading" | "error" | "invalid" | "empty"; retry: () => void }) {
@@ -52,17 +52,17 @@ export function FinanceBreakdowns({ buckets, revision }: { buckets: DashboardBuc
   const sectorTotal = sectors.reduce((total, row) => total + row.value, 0);
 
   return <>
-    <BreakdownCard title="Despesas por setor">
-      {chartState || sectors.length === 0 ? <ChartState state={chartState ?? "empty"} retry={retryLoad} /> : <>
-        <div className="h-44" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={sectors} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="85%" paddingAngle={1}>{sectors.map((row, index) => <Cell key={row.name} fill={colors[index % colors.length]} />)}</Pie><Tooltip formatter={(value) => formatAmount(Number(value))} /></PieChart></ResponsiveContainer></div>
-        <ul className="space-y-1 text-sm">{sectors.map((row, index) => <li key={row.name} className="flex items-start gap-2"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[index % colors.length] }} /><span className="min-w-0 flex-1 break-words">{row.name}</span><span className="tabular-nums text-[color:var(--color-muted)]">{(row.value / sectorTotal * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span></li>)}</ul>
-      </>}
+    <BreakdownCard title="Despesas por setor" className="h-56 lg:col-start-1 lg:row-start-2">
+      {chartState || sectors.length === 0 ? <ChartState state={chartState ?? "empty"} retry={retryLoad} /> : <div className="mt-2 flex min-h-0 flex-1 items-center gap-3">
+        <div className="h-full min-h-0 w-2/5 shrink-0" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie stroke="var(--color-surface)" data={sectors} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="85%" paddingAngle={1}>{sectors.map((row, index) => <Cell key={row.name} fill={colors[index % colors.length]} />)}</Pie><Tooltip contentStyle={{ backgroundColor: "var(--color-surface)", borderColor: "var(--color-border)", color: "var(--color-foreground)" }} labelStyle={{ color: "var(--color-foreground)" }} formatter={(value) => formatAmount(Number(value))} /></PieChart></ResponsiveContainer></div>
+        <ul className="max-h-full min-w-0 flex-1 space-y-1 overflow-y-auto text-sm" tabIndex={0} aria-label="Legenda de despesas por setor">{sectors.map((row, index) => <li key={row.name} className="flex items-start gap-2"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[index % colors.length] }} /><span className="min-w-0 flex-1 break-words">{row.name}</span><span className="tabular-nums text-[color:var(--color-muted)]">{(row.value / sectorTotal * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span></li>)}</ul>
+      </div>}
     </BreakdownCard>
-    <BreakdownCard title="Despesas por classificação">
-      {chartState || categories.length === 0 ? <ChartState state={chartState ?? "empty"} retry={retryLoad} /> : <>
-        <div className="mt-3 w-full" style={{ height: Math.max(176, categories.length * 38) }} aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><BarChart data={categories} layout="vertical" margin={{ top: 0, right: 12, bottom: 0, left: 0 }}><XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(value: number) => new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(value)} /><YAxis type="category" dataKey="name" width={105} tick={{ fontSize: 11 }} tickFormatter={(value: string) => value.length > 16 ? `${value.slice(0, 15)}…` : value} /><Tooltip formatter={(value) => formatAmount(Number(value))} /><Bar dataKey="value" name="Despesas" fill="#0e766e" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div>
+    <BreakdownCard title="Despesas por classificação" className="h-96 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-full">
+      {chartState || categories.length === 0 ? <ChartState state={chartState ?? "empty"} retry={retryLoad} /> : <div className="min-h-0 flex-1 overflow-y-auto" tabIndex={0} aria-label="Detalhamento de despesas por classificação">
+        <div className="mt-3 w-full" style={{ height: Math.max(176, categories.length * 38) }} aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><BarChart data={categories} layout="vertical" margin={{ top: 0, right: 12, bottom: 0, left: 0 }}><XAxis type="number" tick={{ fontSize: 11, fill: "var(--color-muted)" }} tickFormatter={(value: number) => new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(value)} /><YAxis type="category" dataKey="name" width={105} tick={{ fontSize: 11, fill: "var(--color-muted)" }} tickFormatter={(value: string) => value.length > 16 ? `${value.slice(0, 15)}…` : value} /><Tooltip contentStyle={{ backgroundColor: "var(--color-surface)", borderColor: "var(--color-border)", color: "var(--color-foreground)" }} labelStyle={{ color: "var(--color-foreground)" }} formatter={(value) => formatAmount(Number(value))} /><Bar dataKey="value" name="Despesas" fill="var(--color-chart-1)" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div>
         <ul className="mt-2 space-y-1 text-sm">{categories.map((row) => <li key={row.name} className="flex justify-between gap-3"><span className="min-w-0 break-words">{row.name}</span><span className="shrink-0 tabular-nums text-[color:var(--color-muted)]">{formatAmount(row.value)}</span></li>)}</ul>
-      </>}
+      </div>}
     </BreakdownCard>
   </>;
 }

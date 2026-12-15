@@ -173,7 +173,7 @@ class UpdateFinancialEntryRequest extends FormRequest
 
         /** @var FinancialEntry|null $entry */
         $entry = FinancialEntry::query()
-            ->withoutGlobalScopes()
+            ->withoutGlobalScope('authenticated_church')
             ->with(['financialCategory', 'counterparty'])
             ->find((int) $entryId);
 

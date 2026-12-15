@@ -65,7 +65,7 @@ export default function LogoutPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-10 sm:px-10">
-      <section className="w-full max-w-lg rounded-[2rem] border border-[color:var(--color-border)] bg-white/88 p-8 text-center shadow-[0_24px_80px_rgba(30,41,59,0.10)]">
+      <section className="w-full max-w-lg rounded-[2rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-8 text-center shadow-[0_24px_80px_var(--color-shadow)]">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
           Sessao
         </p>

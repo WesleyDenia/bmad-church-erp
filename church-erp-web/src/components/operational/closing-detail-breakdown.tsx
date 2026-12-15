@@ -42,7 +42,7 @@ function CostCenterRows({ rows }: { rows: ClosingSummaryCostCenterBreakdownRow[]
   }
 
   return (
-    <div className="mt-3 divide-y divide-[rgba(15,118,110,0.12)]">
+    <div className="mt-3 divide-y divide-[color:var(--color-divider-accent)]">
       {rows.map((row) => (
         <div key={row.cost_center_key} className="grid gap-2 py-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -72,7 +72,7 @@ function SubtypeRows({ rows }: { rows: ClosingSummarySubtypeBreakdownRow[] }) {
   }
 
   return (
-    <div className="mt-3 divide-y divide-[rgba(15,118,110,0.12)]">
+    <div className="mt-3 divide-y divide-[color:var(--color-divider-accent)]">
       {rows.map((row) => (
         <div key={row.financial_category_id} className="grid gap-2 py-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -104,7 +104,7 @@ export function ClosingDetailBreakdown({
 
   if (state === "loading_closing_details") {
     return (
-      <div className="mt-5 border-t border-[rgba(15,118,110,0.12)] pt-5">
+      <div className="mt-5 border-t border-[color:var(--color-divider-accent)] pt-5">
         <p className="text-sm leading-6 text-[color:var(--color-muted)]">
           Carregando a quebra reconciliada do fechamento.
         </p>
@@ -114,7 +114,7 @@ export function ClosingDetailBreakdown({
 
   if (state === "details_stale_after_mutation") {
     return (
-      <div className="mt-5 border-t border-[rgba(15,118,110,0.12)] pt-5">
+      <div className="mt-5 border-t border-[color:var(--color-divider-accent)] pt-5">
         <p className="text-sm leading-6 text-[color:var(--color-muted)]">
           O fechamento mudou depois do ultimo lancamento. Recarregando os detalhes antes da revisao.
         </p>
@@ -124,11 +124,11 @@ export function ClosingDetailBreakdown({
 
   if (state === "consistency_error") {
     return (
-      <div className="mt-5 border-t border-[rgba(153,27,27,0.16)] pt-5">
-        <p className="text-sm font-semibold text-red-800">
+      <div className="mt-5 border-t border-[color:var(--color-error-border)] pt-5">
+        <p className="text-sm font-semibold text-[color:var(--color-error)]">
           Fechamento indisponivel para revisao confiavel.
         </p>
-        <p className="mt-2 text-sm leading-6 text-red-800">
+        <p className="mt-2 text-sm leading-6 text-[color:var(--color-error)]">
           {error_message ?? "Nao foi possivel confirmar a consistencia do fechamento."}
         </p>
         <Button
@@ -145,8 +145,8 @@ export function ClosingDetailBreakdown({
 
   if (state === "denied_or_session_invalid" || state === "server_error") {
     return (
-      <div className="mt-5 border-t border-[rgba(153,27,27,0.16)] pt-5">
-        <p className="text-sm leading-6 text-red-800">
+      <div className="mt-5 border-t border-[color:var(--color-error-border)] pt-5">
+        <p className="text-sm leading-6 text-[color:var(--color-error)]">
           {error_message ?? "Nao foi possivel carregar o detalhamento agora."}
         </p>
         <Button
@@ -168,7 +168,7 @@ export function ClosingDetailBreakdown({
   }
 
   return (
-    <div className="mt-5 border-t border-[rgba(15,118,110,0.12)] pt-5">
+    <div className="mt-5 border-t border-[color:var(--color-divider-accent)] pt-5">
       <section>
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--color-accent)]">
           Por centro de custo
@@ -176,7 +176,7 @@ export function ClosingDetailBreakdown({
         <CostCenterRows rows={details.by_cost_center} />
       </section>
 
-      <section className="mt-5 border-t border-[rgba(15,118,110,0.12)] pt-5">
+      <section className="mt-5 border-t border-[color:var(--color-divider-accent)] pt-5">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--color-accent)]">
           Por subtipo
         </p>

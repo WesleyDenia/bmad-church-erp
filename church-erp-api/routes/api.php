@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\BackofficeAreaAccessController;
 use App\Http\Controllers\Api\V1\CurrentSessionController;
+use App\Http\Controllers\Api\V1\DeleteChurchUserController;
+use App\Http\Controllers\Api\V1\DeleteFinancialEntryController;
 use App\Http\Controllers\Api\V1\HealthCheckController;
 use App\Http\Controllers\Api\V1\InitialCategoryDefaultsController;
 use App\Http\Controllers\Api\V1\InitialChurchSetupController;
@@ -48,6 +50,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/church-users', ListChurchUsersController::class);
         Route::post('/church-users', StoreChurchUserController::class);
         Route::patch('/church-users/{churchUser}', UpdateChurchUserController::class);
+        Route::delete('/church-users/{churchUser}', DeleteChurchUserController::class);
         Route::get('/finance/categories', ListFinancialCategoriesController::class);
         Route::get('/finance/counterparties', ListFinancialCounterpartiesController::class);
         Route::post('/finance/counterparties', StoreFinancialCounterpartyController::class);
@@ -94,6 +97,7 @@ Route::prefix('v1')->group(function (): void {
             ->middleware('throttle:communication-message-drafts');
         Route::get('/finance/pending-items', ListFinancialPendingItemsController::class);
         Route::post('/finance/entries', StoreFinancialEntryController::class);
+        Route::delete('/finance/entries/{entry}', DeleteFinancialEntryController::class);
         Route::get('/finance/entries/{entry}/audits', ListFinancialEntryAuditsController::class);
         Route::match(['put', 'patch'], '/finance/entries/{entry}', UpdateFinancialEntryController::class);
     });

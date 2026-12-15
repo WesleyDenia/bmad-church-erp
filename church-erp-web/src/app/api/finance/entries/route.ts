@@ -61,7 +61,7 @@ export async function GET(request: Request): Promise<Response> {
     );
   }
 
-  const response = await callLaravel("/api/v1/finance/entries", {
+  const response = await callLaravel(new URL(request.url).searchParams.get("all") === "1" ? "/api/v1/finance/entries?all=1" : "/api/v1/finance/entries", {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,

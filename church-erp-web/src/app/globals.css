@@ -1,18 +1,8 @@
 @import "tailwindcss";
 
+@import "./color-tokens.css";
+
 :root {
-  --color-background: #f4f7f5;
-  --color-foreground: #172a28;
-  --color-muted: #5d706d;
-  --color-surface: #ffffff;
-  --color-surface-muted: #edf2ef;
-  --color-accent: #0e766e;
-  --color-accent-hover: #095f59;
-  --color-border: #d9e3df;
-  --color-sidebar: #071f1c;
-  --color-sidebar-foreground: #f4fbf8;
-  --color-sidebar-muted: #c1d5d0;
-  --color-sidebar-active: rgba(255, 255, 255, 0.14);
   --radius-control: 0.75rem;
   --radius-surface: 1rem;
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system,
@@ -59,7 +49,7 @@ body {
 }
 
 ::selection {
-  background: rgba(15, 118, 110, 0.22);
+  background: var(--color-selection);
   color: var(--color-foreground);
 }
 
@@ -77,7 +67,7 @@ h3 {
 }
 
 * {
-  scrollbar-color: #a9bcb6 var(--color-surface-muted);
+  scrollbar-color: var(--color-scrollbar) var(--color-surface-muted);
   scrollbar-width: thin;
 }
 
@@ -89,7 +79,7 @@ h3 {
 *::-webkit-scrollbar-thumb {
   border: 3px solid var(--color-surface-muted);
   border-radius: 999px;
-  background: #a9bcb6;
+  background: var(--color-scrollbar);
 }
 
 *::-webkit-scrollbar-track {
@@ -99,7 +89,7 @@ h3 {
 @media print {
   html,
   body {
-    background: white;
+    background: var(--color-print-background);
   }
 
   body * {

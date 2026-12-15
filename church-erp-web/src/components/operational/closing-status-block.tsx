@@ -54,7 +54,7 @@ export function ClosingStatusBlock({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           Prestacao de contas da semana
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
           <p className="text-sm leading-7 text-[color:var(--color-muted)]">
             Carregando o fechamento real do periodo atual.
           </p>
@@ -77,8 +77,8 @@ export function ClosingStatusBlock({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           Prestacao de contas da semana
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
-          <span className="rounded-full bg-[rgba(190,18,60,0.12)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-rose-700">
+        <div className="mt-5 rounded-[1.5rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
+          <span className="rounded-full bg-[color:var(--color-error-surface)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--color-error)]">
             atencao
           </span>
           <p className="mt-4 text-sm leading-7 text-[color:var(--color-muted)]">
@@ -112,8 +112,8 @@ export function ClosingStatusBlock({
       <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
         Prestacao de contas da semana
       </h2>
-      <div className="mt-5 rounded-[1.5rem] border border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
-        <span className="rounded-full bg-[rgba(15,118,110,0.12)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
+      <div className="mt-5 rounded-[1.5rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
+        <span className="rounded-full bg-[color:var(--color-divider-accent)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
           {status_label}
         </span>
         <p className="mt-4 text-sm leading-7 text-[color:var(--color-muted)]">

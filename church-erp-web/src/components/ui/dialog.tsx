@@ -2,6 +2,7 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as React from "react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Dialog({
@@ -17,19 +18,34 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({
   children,
   className,
+  showCloseButton = false,
+  closeDisabled = false,
   ...props
-}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) {
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+  showCloseButton?: boolean;
+  closeDisabled?: boolean;
+}) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(15,23,42,0.56)] backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[color:var(--color-overlay)] backdrop-blur-[2px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-surface)] bg-[color:var(--color-surface)] p-6 shadow-[0_24px_80px_rgba(23,42,40,0.24)] outline-none",
+          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-surface)] bg-[color:var(--color-surface)] p-6 shadow-[0_24px_80px_var(--color-shadow-dialog)] outline-none",
           className,
         )}
         {...props}
       >
         {children}
+        {showCloseButton && (
+          <DialogPrimitive.Close
+            type="button"
+            aria-label="Fechar"
+            disabled={closeDisabled}
+            className="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-md text-[color:var(--color-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </DialogPrimitive.Close>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

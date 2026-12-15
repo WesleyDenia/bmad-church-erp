@@ -323,7 +323,7 @@ export function MemberForm({ mode, memberId, returnHref }: MemberFormProps) {
                 }))}
               />
               {errors.display_name ? (
-                <p id="display_name-error" className="text-sm text-red-700">
+                <p id="display_name-error" className="text-sm text-[color:var(--color-error)]">
                   {errors.display_name}
                 </p>
               ) : null}
@@ -351,7 +351,7 @@ export function MemberForm({ mode, memberId, returnHref }: MemberFormProps) {
                 ))}
               </Select>
               {errors.status ? (
-                <p id="status-error" className="text-sm text-red-700">
+                <p id="status-error" className="text-sm text-[color:var(--color-error)]">
                   {errors.status}
                 </p>
               ) : null}
@@ -375,7 +375,7 @@ export function MemberForm({ mode, memberId, returnHref }: MemberFormProps) {
                   }))}
                 />
                 {errors.phone ? (
-                  <p id="phone-error" className="text-sm text-red-700">
+                  <p id="phone-error" className="text-sm text-[color:var(--color-error)]">
                     {errors.phone}
                   </p>
                 ) : null}
@@ -399,7 +399,7 @@ export function MemberForm({ mode, memberId, returnHref }: MemberFormProps) {
                   }))}
                 />
                 {errors.email ? (
-                  <p id="email-error" className="text-sm text-red-700">
+                  <p id="email-error" className="text-sm text-[color:var(--color-error)]">
                     {errors.email}
                   </p>
                 ) : null}
@@ -443,7 +443,7 @@ export function MemberForm({ mode, memberId, returnHref }: MemberFormProps) {
             ) : null}
           </form>
         ) : (
-          <div className="mt-8 rounded-md border border-[color:var(--color-border)] bg-[#f7f4ed] p-5">
+          <div className="mt-8 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-warm)] p-5">
             <p className="text-sm leading-7 text-[color:var(--color-muted)]">
               {message ?? "Nao foi possivel exibir este cadastro."}
             </p>

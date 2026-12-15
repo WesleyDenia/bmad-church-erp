@@ -48,7 +48,7 @@ export function OperationalPendingBlock({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           O que precisa de resposta hoje
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
           <p className="text-sm leading-7 text-[color:var(--color-muted)]">
             Carregando pendencias financeiras reais do tenant...
           </p>
@@ -66,8 +66,8 @@ export function OperationalPendingBlock({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           O que precisa de resposta hoje
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-[rgba(153,27,27,0.18)] bg-red-50 p-5">
-          <p className="text-sm leading-7 text-red-800">
+        <div className="mt-5 rounded-[1.5rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] p-5">
+          <p className="text-sm leading-7 text-[color:var(--color-error)]">
             {error_message
               ?? (state === "denied_or_session_invalid"
                 ? "Acesso interrompido para carregar as pendencias."
@@ -98,7 +98,7 @@ export function OperationalPendingBlock({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           O que precisa de resposta hoje
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
           <p className="text-sm leading-7 text-[color:var(--color-muted)]">
             {empty_state?.summary}
           </p>
@@ -122,7 +122,7 @@ export function OperationalPendingBlock({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           O que precisa de resposta hoje
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
           <p className="text-sm leading-7 text-[color:var(--color-muted)]">
             {empty_state?.summary}
           </p>
@@ -149,12 +149,12 @@ export function OperationalPendingBlock({
         {items.map((item) => (
           <div
             key={item.id}
-            className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-4"
+            className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex min-w-10 items-center justify-center rounded-full bg-[rgba(15,118,110,0.12)] px-3 py-1 text-sm font-semibold text-[color:var(--color-accent)]">
+                  <span className="inline-flex min-w-10 items-center justify-center rounded-full bg-[color:var(--color-divider-accent)] px-3 py-1 text-sm font-semibold text-[color:var(--color-accent)]">
                     {item.count}
                   </span>
                   <div>

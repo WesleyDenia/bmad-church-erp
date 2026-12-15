@@ -12,7 +12,7 @@ export const productTokens = {
     field: "1rem",
   },
   shadows: {
-    card: "0 20px 60px rgba(30, 41, 59, 0.08)",
-    cardHover: "0 24px 70px rgba(30, 41, 59, 0.12)",
+    card: "0 20px 60px var(--color-shadow)",
+    cardHover: "0 24px 70px var(--color-shadow-hover)",
   },
 } as const;

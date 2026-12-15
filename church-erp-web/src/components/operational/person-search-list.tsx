@@ -69,7 +69,7 @@ function FieldError({ message }: { message?: string }) {
   }
 
   return (
-    <p className="mt-2 text-sm text-[#9f1239]">
+    <p className="mt-2 text-sm text-[color:var(--color-error)]">
       {message}
     </p>
   );
@@ -376,24 +376,24 @@ function PersonSearchContent({
         {isLoading ? (
           <div className="grid gap-3" aria-live="polite">
             {["linha-1", "linha-2", "linha-3"].map((item) => (
-              <div key={item} className="h-16 rounded-md border border-[color:var(--color-border)] bg-[#f8fafc]" />
+              <div key={item} className="h-16 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-subtle)]" />
             ))}
           </div>
         ) : state === "validation_error" ? (
-          <div className="rounded-md border border-[#fecdd3] bg-[#fff1f2] p-4">
-            <p className="text-sm font-semibold text-[#9f1239]">
+          <div className="rounded-md border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] p-4">
+            <p className="text-sm font-semibold text-[color:var(--color-error)]">
               {message ?? "Revise os filtros de pessoas e tente novamente."}
             </p>
           </div>
         ) : state === "denied_or_session_invalid" ? (
-          <div className="rounded-md border border-[#fed7aa] bg-[#fff7ed] p-4">
-            <p className="text-sm font-semibold text-[#9a3412]">
+          <div className="rounded-md border border-[color:var(--color-warning-border)] bg-[color:var(--color-warning-surface)] p-4">
+            <p className="text-sm font-semibold text-[color:var(--color-warning)]">
               {message ?? "Sessao invalida ou perfil sem acesso."}
             </p>
           </div>
         ) : state === "server_error" ? (
-          <div className="rounded-md border border-[#fed7aa] bg-[#fff7ed] p-4">
-            <p className="text-sm font-semibold text-[#9a3412]">
+          <div className="rounded-md border border-[color:var(--color-warning-border)] bg-[color:var(--color-warning-surface)] p-4">
+            <p className="text-sm font-semibold text-[color:var(--color-warning)]">
               {message ?? "Nao foi possivel carregar as pessoas agora."}
             </p>
           </div>

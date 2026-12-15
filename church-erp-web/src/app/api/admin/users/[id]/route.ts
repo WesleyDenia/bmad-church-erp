@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server.js";
 import { callLaravel } from "@/lib/api/client";
+import { isSameOriginMutation } from "@/lib/api/same-origin";
 import { normalizeAuthResponse } from "@/features/auth/auth-response";
 import {
   AUTH_SESSION_COOKIE_NAME,
@@ -127,4 +128,17 @@ export async function PATCH(
   applyUnauthorizedCookieCleanup(nextResponse, status);
 
   return nextResponse;
+}
+
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> | { id: string } }): Promise<Response> {
+  if (!isSameOriginMutation(request)) return NextResponse.json({ message: "Acesso negado para esta area." }, { status: 403 });
+  const token = getSessionToken(request);
+  if (!token) return buildUnauthorizedResponse();
+  const { id } = await Promise.resolve(context.params);
+  if (!/^\d+$/.test(id)) return NextResponse.json({ message: "Usuario invalido." }, { status: 400 });
+  const response = await callLaravel(`/api/v1/church-users/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" } });
+  const { body, status } = await normalizeAuthResponse(response);
+  const result = NextResponse.json(response.ok ? body : buildSafeErrorBody(status, body), { status });
+  applyUnauthorizedCookieCleanup(result, status);
+  return result;
 }

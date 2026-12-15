@@ -99,22 +99,22 @@ function LoginPageContent({
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-6xl items-center px-6 py-10 sm:px-10">
-      <section className="grid w-full gap-8 rounded-[2rem] border border-[color:var(--color-border)] bg-white/88 p-6 shadow-[0_24px_80px_rgba(30,41,59,0.10)] sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="flex flex-col justify-between rounded-[1.5rem] bg-[linear-gradient(160deg,_#0f766e,_#134e4a_60%,_#042f2e)] p-6 text-white">
+      <section className="grid w-full gap-8 rounded-[2rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[0_24px_80px_var(--color-shadow)] sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="flex flex-col justify-between rounded-[1.5rem] bg-[linear-gradient(160deg,_var(--color-auth-start),_var(--color-auth-middle)_60%,_var(--color-auth-end))] p-6 text-[color:var(--color-inverse)]">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-teal-100">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[color:var(--color-inverse)]">
               Acesso protegido
             </p>
             <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">
               Entre com o contexto certo da sua igreja.
             </h1>
-            <p className="mt-5 text-base leading-8 text-teal-50">
+            <p className="mt-5 text-base leading-8 text-[color:var(--color-inverse)]">
               O browser conversa apenas com o BFF. A API Laravel recebe um token
               interno curto, assinado no servidor, sem expor credenciais ao JavaScript.
             </p>
           </div>
 
-          <div className="mt-8 rounded-2xl bg-white/12 p-4 text-sm leading-7 text-teal-50">
+          <div className="mt-8 rounded-2xl bg-[color:var(--color-sidebar-active)] p-4 text-sm leading-7 text-[color:var(--color-inverse)]">
             Se sua igreja nao aparecer depois do login, o acesso sera bloqueado para
             evitar contexto incorreto.
           </div>
@@ -145,11 +145,11 @@ function LoginPageContent({
                 type="email"
                 value={form.email}
                 onChange={(event) => updateField("email", event.target.value)}
-                className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-teal-700/10"
+                className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                 autoComplete="email"
               />
               {fieldErrors.email?.length ? (
-                <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.email[0]}</p>
+                <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.email[0]}</p>
               ) : null}
             </div>
 
@@ -163,18 +163,18 @@ function LoginPageContent({
                 type="password"
                 value={form.password}
                 onChange={(event) => updateField("password", event.target.value)}
-                className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-teal-700/10"
+                className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                 autoComplete="current-password"
               />
               {fieldErrors.password?.length ? (
-                <p className="mt-2 text-sm font-medium text-red-700">
+                <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
                   {fieldErrors.password[0]}
                 </p>
               ) : null}
             </div>
 
             {feedback ? (
-              <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+              <p className="rounded-2xl bg-[color:var(--color-error-surface)] px-4 py-3 text-sm font-medium text-[color:var(--color-error)]">
                 {feedback}
               </p>
             ) : null}

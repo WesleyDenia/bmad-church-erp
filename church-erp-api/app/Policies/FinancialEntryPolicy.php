@@ -23,6 +23,11 @@ class FinancialEntryPolicy
         return $this->authorizeEntry($user, $entry);
     }
 
+    public function delete(User $user, FinancialEntry $entry): Response
+    {
+        return $this->authorizeEntry($user, $entry);
+    }
+
     private function authorizeEntry(User $user, FinancialEntry $entry): Response
     {
         $session = request()->attributes->get('authenticated_session');

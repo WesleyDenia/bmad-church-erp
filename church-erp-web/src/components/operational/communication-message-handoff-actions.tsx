@@ -276,11 +276,11 @@ export function CommunicationMessageHandoffActions({
   }
 
   return (
-    <div className="grid gap-4 border-t border-[rgba(15,118,110,0.12)] pt-4">
+    <div className="grid gap-4 border-t border-[color:var(--color-divider-accent)] pt-4">
       {currentWarnings.length > 0 ? (
-        <div className="grid gap-2 rounded-md border border-[#fbbf24] bg-[#fffbeb] p-4">
+        <div className="grid gap-2 rounded-md border border-[color:var(--color-warning-border)] bg-[color:var(--color-warning-surface)] p-4">
           {currentWarnings.map((warning) => (
-            <p key={`${warning.field}-${warning.placeholder ?? warning.label}`} className="text-sm leading-6 text-[#92400e]">
+            <p key={`${warning.field}-${warning.placeholder ?? warning.label}`} className="text-sm leading-6 text-[color:var(--color-warning)]">
               <span className="font-semibold">{warning.label}:</span> {warning.message}
               {warning.placeholder ? ` ${warning.placeholder}` : ""}
             </p>
@@ -313,7 +313,7 @@ export function CommunicationMessageHandoffActions({
       {message ? (
         <p
           className={isFailureStatus(effectiveStatus)
-            ? "text-sm leading-6 text-[#9f1239]"
+            ? "text-sm leading-6 text-[color:var(--color-error)]"
             : "text-sm leading-6 text-[color:var(--color-muted)]"}
           role={isFailureStatus(effectiveStatus) ? "alert" : "status"}
           aria-live={isFailureStatus(effectiveStatus) ? undefined : "polite"}

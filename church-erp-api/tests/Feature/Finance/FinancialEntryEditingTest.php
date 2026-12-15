@@ -298,6 +298,49 @@ class FinancialEntryEditingTest extends TestCase
             ->assertJsonPath('data.audits.1.id', $firstAudit->id);
     }
 
+    public function test_complete_grid_list_includes_more_than_eight_entries_and_keeps_recent_default(): void
+    {
+        [$user, $church] = $this->seedMembership('treasurer', 'list-all@example.com', 'list-all');
+        $category = $this->createCategory($church->id, 'Dizimos', 'dizimos', 'income');
+        $counterparty = $this->createCounterparty($church->id, 'Maria', 'maria');
+        for ($i = 0; $i < 11; $i++) {
+            $this->createEntry($church->id, $category->id, $counterparty->id, 'Maria');
+        }
+        $token = $this->createInternalJwt($user->id, $church->id, ['treasurer'], 'all-entries');
+        $this->withToken($token)->getJson('/api/v1/finance/entries')->assertOk()->assertJsonCount(8, 'data.financial_entries');
+        $this->withToken($token)->getJson('/api/v1/finance/entries?all=1')->assertOk()->assertJsonCount(11, 'data.financial_entries');
+    }
+
+    public function test_deletion_requires_reason_preserves_audit_and_excludes_entry_from_totals(): void
+    {
+        [$user, $church] = $this->seedMembership('treasurer', 'delete@example.com', 'delete-church');
+        $category = $this->createCategory($church->id, 'Dizimos', 'dizimos', 'income');
+        $counterparty = $this->createCounterparty($church->id, 'Maria', 'maria');
+        $entry = $this->createEntry($church->id, $category->id, $counterparty->id, 'Maria');
+        $token = $this->createInternalJwt($user->id, $church->id, ['treasurer'], 'delete-session');
+
+        $this->withToken($token)->deleteJson("/api/v1/finance/entries/{$entry->id}", ['reason' => '  '])->assertUnprocessable();
+        $this->assertDatabaseHas('financial_entries', ['id' => $entry->id, 'deleted_at' => null]);
+        $this->withToken($token)->deleteJson("/api/v1/finance/entries/{$entry->id}", ['reason' => 'Lancamento duplicado'])->assertOk();
+        $this->assertSoftDeleted('financial_entries', ['id' => $entry->id]);
+        $this->assertDatabaseHas('financial_entry_audits', ['financial_entry_id' => $entry->id, 'user_id' => $user->id, 'church_id' => $church->id, 'reason' => 'Lancamento duplicado']);
+        $this->withToken($token)->getJson('/api/v1/finance/entries?all=1')->assertOk()->assertJsonCount(0, 'data.financial_entries');
+        $this->withToken($token)->getJson('/api/v1/finance/closing-summary')->assertOk()->assertJsonPath('data.closing_summary.total_income', '0.00');
+        $this->withToken($token)->deleteJson("/api/v1/finance/entries/{$entry->id}", ['reason' => 'Duplicado'])->assertNotFound();
+    }
+
+    public function test_deletion_rejects_another_church_and_unauthorized_role(): void
+    {
+        [$user, $church] = $this->seedMembership('treasurer', 'foreign@example.com', 'foreign-church');
+        [, $other] = $this->seedMembership('treasurer', 'owner@example.com', 'owner-church');
+        $category = $this->createCategory($other->id, 'Dizimos', 'dizimos', 'income');
+        $counterparty = $this->createCounterparty($other->id, 'Maria', 'maria');
+        $entry = $this->createEntry($other->id, $category->id, $counterparty->id, 'Maria');
+        $token = $this->createInternalJwt($user->id, $church->id, ['treasurer'], 'foreign-session');
+        $this->withToken($token)->deleteJson("/api/v1/finance/entries/{$entry->id}", ['reason' => 'Duplicado'])->assertForbidden();
+        $this->assertDatabaseHas('financial_entries', ['id' => $entry->id, 'deleted_at' => null]);
+    }
+
     /**
      * @return array{0: User, 1: Church, 2: ChurchUser}
      */

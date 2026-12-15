@@ -111,7 +111,7 @@ export function ChurchUserEditForm({
   return (
     <form className="grid gap-6 md:grid-cols-2" onSubmit={handleSubmit}>
       {feedback ? (
-        <div className="rounded-[1.5rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800 md:col-span-2">
+        <div className="rounded-[1.5rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-4 py-3 text-sm text-[color:var(--color-error)] md:col-span-2">
           {feedback}
         </div>
       ) : null}
@@ -119,13 +119,13 @@ export function ChurchUserEditForm({
       <div className="md:col-span-2">
         <Label htmlFor="edit-church-user-name">Nome</Label>
         <Input id="edit-church-user-name" value={payload.name} disabled={isSaving} onChange={(event) => updateField("name", event.target.value)} />
-        {fieldErrors.name?.length ? <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.name[0]}</p> : null}
+        {fieldErrors.name?.length ? <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.name[0]}</p> : null}
       </div>
 
       <div>
         <Label htmlFor="edit-church-user-email">Email</Label>
         <Input id="edit-church-user-email" type="email" value={payload.email} disabled={isSaving} onChange={(event) => updateField("email", event.target.value)} />
-        {fieldErrors.email?.length ? <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.email[0]}</p> : null}
+        {fieldErrors.email?.length ? <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.email[0]}</p> : null}
       </div>
 
       <div>
@@ -133,7 +133,7 @@ export function ChurchUserEditForm({
         <Select id="edit-church-user-role" value={payload.role} disabled={isSaving} onChange={(event) => updateField("role", event.target.value as ChurchUserRole)}>
           {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </Select>
-        {fieldErrors.role?.length ? <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.role[0]}</p> : null}
+        {fieldErrors.role?.length ? <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.role[0]}</p> : null}
       </div>
 
       <div>
@@ -141,23 +141,23 @@ export function ChurchUserEditForm({
         <Select id="edit-church-user-status" value={payload.status} disabled={isSaving} onChange={(event) => updateField("status", event.target.value as ChurchUserStatus)}>
           {statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </Select>
-        {fieldErrors.status?.length ? <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.status[0]}</p> : null}
+        {fieldErrors.status?.length ? <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.status[0]}</p> : null}
       </div>
 
       <div>
         <Label htmlFor="edit-church-user-password">Nova senha</Label>
         <Input id="edit-church-user-password" type="password" value={payload.password} disabled={isSaving} onChange={(event) => updateField("password", event.target.value)} />
-        {fieldErrors.password?.length ? <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.password[0]}</p> : null}
+        {fieldErrors.password?.length ? <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.password[0]}</p> : null}
       </div>
 
       <div className="md:col-span-2">
         <Label htmlFor="edit-church-user-password-confirmation">Confirmar nova senha</Label>
         <Input id="edit-church-user-password-confirmation" type="password" value={payload.password_confirmation} disabled={isSaving} onChange={(event) => updateField("password_confirmation", event.target.value)} />
-        {fieldErrors.password_confirmation?.length ? <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.password_confirmation[0]}</p> : null}
+        {fieldErrors.password_confirmation?.length ? <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.password_confirmation[0]}</p> : null}
       </div>
 
       {fieldErrors.membership?.length || fieldErrors.payload?.length ? (
-        <div className="md:col-span-2 rounded-[1.25rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="md:col-span-2 rounded-[1.25rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-4 py-3 text-sm text-[color:var(--color-error)]">
           {fieldErrors.membership?.[0] ?? fieldErrors.payload?.[0]}
         </div>
       ) : null}

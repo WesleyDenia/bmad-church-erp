@@ -97,7 +97,7 @@ function BreakdownRows({
   return (
     <section>
       <h3 className="text-sm font-semibold text-[color:var(--color-foreground)]">{title}</h3>
-      <div className="mt-3 divide-y divide-[rgba(15,118,110,0.12)]">
+      <div className="mt-3 divide-y divide-[color:var(--color-divider-accent)]">
         {rows.map((row) => {
           const label = type === "cost_center"
             ? (row as ClosingSummaryCostCenterBreakdownRow).cost_center_name
@@ -400,11 +400,11 @@ export function LeadershipHomeShell() {
                 : summaryState.message ?? "A leitura nao esta disponivel para decisao agora."
           }
         >
-          <p className="rounded-[1.25rem] border border-[rgba(15,118,110,0.16)] bg-[rgba(240,253,250,0.62)] px-4 py-3 text-sm font-semibold text-[color:var(--color-accent)]">
+          <p className="rounded-[1.25rem] border border-[color:var(--color-border-accent)] bg-[color:var(--color-accent-soft-surface)] px-4 py-3 text-sm font-semibold text-[color:var(--color-accent)]">
             {presentation?.confidence_label ?? "Leitura indisponivel"}
           </p>
           {summaryState.state === "leadership_stale_state_recovered" ? (
-            <p className="mt-3 text-sm leading-6 text-rose-800">
+            <p className="mt-3 text-sm leading-6 text-[color:var(--color-error)]">
               Leitura anterior preservada apenas para referencia. Recarregue antes de decidir.
             </p>
           ) : null}
@@ -431,7 +431,7 @@ export function LeadershipHomeShell() {
         </LeadershipSummaryBlock>
 
         <form
-          className="rounded-[2rem] border border-[color:var(--color-border)] bg-white/85 p-6 shadow-[0_20px_60px_rgba(30,41,59,0.08)] sm:p-7"
+          className="rounded-[2rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[0_20px_60px_var(--color-shadow)] sm:p-7"
           onSubmit={handleConferenceSubmit}
         >
           <h2 className="text-xl font-semibold text-[color:var(--color-foreground)]">
@@ -442,7 +442,7 @@ export function LeadershipHomeShell() {
               Inicio
               <input
                 type="date"
-                className="h-11 rounded-[1rem] border border-[color:var(--color-border)] bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+                className="h-11 rounded-[1rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
                 value={conferencePeriod.period_start}
                 onChange={(event) => {
                   setConferencePeriod((current) => ({
@@ -456,7 +456,7 @@ export function LeadershipHomeShell() {
               Fim
               <input
                 type="date"
-                className="h-11 rounded-[1rem] border border-[color:var(--color-border)] bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+                className="h-11 rounded-[1rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
                 value={conferencePeriod.period_end}
                 onChange={(event) => {
                   setConferencePeriod((current) => ({

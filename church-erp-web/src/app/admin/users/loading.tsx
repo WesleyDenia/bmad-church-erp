@@ -1,7 +1,7 @@
 export default function LoadingAdminUsersPage() {
   return (
     <main className="flex min-h-0 w-full flex-col py-4 sm:py-6 lg:py-8">
-      <section className="rounded-[2rem] border border-[color:var(--color-border)] bg-white/90 p-8 shadow-[0_20px_60px_rgba(30,41,59,0.08)]">
+      <section className="rounded-[2rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-8 shadow-[0_20px_60px_var(--color-shadow)]">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
           Administracao de usuarios
         </p>

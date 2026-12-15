@@ -90,6 +90,10 @@ function getNextReadyStatus(
 }
 
 type TreasuryEntryFormProps = {
+  initialEntry?: FinancialEntryListItem | null;
+  modal?: boolean;
+  onSaved?: () => void;
+  onPendingChange?: (pending: boolean) => void;
   entryType?: "income" | "expense";
   pendingSelection?: FinancialPendingItemSelection | null;
   onEntryMutation?: () => void | Promise<void>;
@@ -99,6 +103,10 @@ type TreasuryEntryFormProps = {
 
 export function TreasuryEntryForm({
   entryType,
+  initialEntry = null,
+  modal = false,
+  onSaved,
+  onPendingChange,
   pendingSelection = null,
   onEntryMutation,
   onPendingResolution,
@@ -193,6 +201,13 @@ export function TreasuryEntryForm({
       controller.abort();
     };
   }, []);
+
+  const openInitialEntry = useEffectEvent((entry: FinancialEntryListItem) => startEditing(entry));
+  useEffect(() => {
+    if (!initialEntry) return;
+    const timer = window.setTimeout(() => openInitialEntry(initialEntry), 0);
+    return () => window.clearTimeout(timer);
+  }, [initialEntry]);
 
   useEffect(() => {
     if (pendingSelectionAction !== "edit_entry" || pendingSelectionEntry === null) {
@@ -534,6 +549,7 @@ export function TreasuryEntryForm({
         Promise.resolve(onEntryMutation?.()),
         Promise.resolve(isResolvingPendingReview ? onPendingResolution?.() : undefined),
       ]).catch(() => {});
+      onSaved?.();
     } catch {
       setFeedback("Nao foi possivel concluir a solicitacao agora.");
       setStatus("server_error");
@@ -587,10 +603,11 @@ export function TreasuryEntryForm({
     || status === "loading_counterparties"
     || status === "loading_entries";
   const isSubmitting = status === "entry_submitting";
+  useEffect(() => { onPendingChange?.(isSubmitting); }, [isSubmitting, onPendingChange]);
 
   return (
     <div ref={containerRef}>
-      <Surface className="overflow-hidden bg-[linear-gradient(180deg,_rgba(255,255,255,0.98),_rgba(240,253,250,0.9))] p-6 sm:p-7">
+      <Surface className="overflow-hidden bg-[linear-gradient(180deg,_var(--color-surface),_var(--color-accent-soft-surface))] p-6 sm:p-7">
       <CounterpartyInlineDialog
         open={isCounterpartyDialogOpen}
         onOpenChange={handleCounterpartyDialogOpenChange}
@@ -622,7 +639,7 @@ export function TreasuryEntryForm({
               : "O fluxo fica curto de proposito: escolha o tipo, informe o valor, selecione o subtipo real da igreja e conclua o registro com contraparte e centro de custo."}
           </p>
         </div>
-        <div className="rounded-[1.25rem] border border-[rgba(15,118,110,0.18)] bg-white/80 px-4 py-3 text-sm text-[color:var(--color-muted)]">
+        <div className="rounded-[1.25rem] border border-[color:var(--color-border-accent)] bg-[color:var(--color-surface)] px-4 py-3 text-sm text-[color:var(--color-muted)]">
           {status === "loading_categories" && "Carregando subtipos do tenant..."}
           {status === "loading_counterparties" && "Carregando contrapartes do tenant..."}
           {status === "loading_entries" && "Carregando lancamentos recentes..."}
@@ -642,7 +659,7 @@ export function TreasuryEntryForm({
       </div>
 
       {status === "blocked_categories_missing" ? (
-        <div className="mt-6 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-white/88 p-5">
+        <div className="mt-6 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
           <p className="text-base font-semibold text-[color:var(--color-foreground)]">
             Nao ha categorias financeiras disponiveis para esta igreja.
           </p>
@@ -662,13 +679,13 @@ export function TreasuryEntryForm({
       ) : null}
 
       {status === "denied_or_session_invalid" ? (
-        <div className="mt-6 rounded-[1.5rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-5 py-4 text-sm text-red-800">
+        <div className="mt-6 rounded-[1.5rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-5 py-4 text-sm text-[color:var(--color-error)]">
           {feedback ?? "Sessao invalida. Entre novamente."}
         </div>
       ) : null}
 
       {status === "server_error" ? (
-        <div className="mt-6 rounded-[1.5rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-5 py-4 text-sm text-red-800">
+        <div className="mt-6 rounded-[1.5rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-5 py-4 text-sm text-[color:var(--color-error)]">
           {feedback ?? "Nao foi possivel concluir a solicitacao agora."}
         </div>
       ) : null}
@@ -679,8 +696,8 @@ export function TreasuryEntryForm({
         <div
           className={`mt-6 rounded-[1.5rem] px-5 py-4 text-sm ${
             status === "inline_success_selected" || status === "success" || lastSavedSummary
-              ? "border border-[rgba(15,118,110,0.18)] bg-teal-50 text-teal-900"
-              : "border border-[rgba(153,27,27,0.18)] bg-red-50 text-red-800"
+              ? "border border-[color:var(--color-border-accent)] bg-[color:var(--color-accent-soft-surface)] text-[color:var(--color-accent)]"
+              : "border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] text-[color:var(--color-error)]"
           }`}
         >
           <p>{feedback}</p>
@@ -718,7 +735,7 @@ export function TreasuryEntryForm({
               disabled={isLoading || isSubmitting}
             />
             {fieldErrors.amount?.length || fieldErrors.amount_input?.length ? (
-              <p className="mt-2 text-sm font-medium text-red-700">
+              <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
                 {fieldErrors.amount?.[0] ?? fieldErrors.amount_input?.[0]}
               </p>
             ) : (
@@ -748,7 +765,7 @@ export function TreasuryEntryForm({
               ))}
             </Select>
             {fieldErrors.financial_category_id?.length ? (
-              <p className="mt-2 text-sm font-medium text-red-700">
+              <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
                 {fieldErrors.financial_category_id[0]}
               </p>
             ) : null}
@@ -785,7 +802,7 @@ export function TreasuryEntryForm({
               ))}
             </Select>
             {fieldErrors.counterparty_id?.length ? (
-              <p className="mt-2 text-sm font-medium text-red-700">
+              <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
                 {fieldErrors.counterparty_id[0]}
               </p>
             ) : (
@@ -806,7 +823,7 @@ export function TreasuryEntryForm({
             disabled={isLoading || isSubmitting}
           />
           {fieldErrors.cost_center_name?.length ? (
-            <p className="mt-2 text-sm font-medium text-red-700">
+            <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
               {fieldErrors.cost_center_name[0]}
             </p>
           ) : null}
@@ -824,7 +841,7 @@ export function TreasuryEntryForm({
               disabled={isSubmitting}
             />
             {fieldErrors.reason?.length ? (
-              <p className="mt-2 text-sm font-medium text-red-700">
+              <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
                 {fieldErrors.reason[0]}
               </p>
             ) : (
@@ -836,7 +853,7 @@ export function TreasuryEntryForm({
         ) : null}
 
         {fieldErrors.payload?.length ? (
-          <p className="rounded-[1.25rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800">
+          <p className="rounded-[1.25rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-4 py-3 text-sm text-[color:var(--color-error)]">
             {fieldErrors.payload[0]}
           </p>
         ) : null}
@@ -877,7 +894,7 @@ export function TreasuryEntryForm({
         </div>
       </form>
 
-      <section className="mt-8 border-t border-[rgba(15,118,110,0.12)] pt-7">
+      {!modal && <section className="mt-8 border-t border-[color:var(--color-divider-accent)] pt-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[color:var(--color-accent)]">
@@ -902,7 +919,7 @@ export function TreasuryEntryForm({
         </div>
 
         {entries.filter((entry) => !entryType || entry.entry_type === entryType).length === 0 ? (
-          <div className="mt-6 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-white/88 px-5 py-6 text-sm text-[color:var(--color-muted)]">
+          <div className="mt-6 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 py-6 text-sm text-[color:var(--color-muted)]">
             Os lancamentos recentes aparecerao aqui assim que o primeiro registro for salvo.
           </div>
         ) : (
@@ -910,7 +927,7 @@ export function TreasuryEntryForm({
             {entries.filter((entry) => !entryType || entry.entry_type === entryType).map((entry) => (
               <article
                 key={entry.id}
-                className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-white/92 p-5"
+                className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -949,7 +966,7 @@ export function TreasuryEntryForm({
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-[1.25rem] border border-[rgba(15,118,110,0.08)] bg-[rgba(240,253,250,0.6)] px-4 py-3">
+                <div className="mt-4 rounded-[1.25rem] border border-[color:var(--color-divider-accent)] bg-[color:var(--color-accent-soft-surface)] px-4 py-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--color-accent)]">
                     Ultima rastreabilidade
                   </p>
@@ -963,7 +980,7 @@ export function TreasuryEntryForm({
             ))}
           </div>
         )}
-      </section>
+      </section>}
       </Surface>
     </div>
   );

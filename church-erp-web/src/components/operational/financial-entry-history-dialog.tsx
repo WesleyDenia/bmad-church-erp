@@ -51,8 +51,8 @@ export function FinancialEntryHistoryDialog({
 }: FinancialEntryHistoryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
-        <DialogHeader>
+      <DialogContent showCloseButton className="max-h-[85vh] max-w-3xl overflow-y-auto">
+        <DialogHeader className="pr-12">
           <DialogTitle>Trilha de auditoria do lancamento</DialogTitle>
           <DialogDescription>
             {entry
@@ -62,19 +62,19 @@ export function FinancialEntryHistoryDialog({
         </DialogHeader>
 
         {isLoading ? (
-          <div className="rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-white/90 px-5 py-6 text-sm text-[color:var(--color-muted)]">
+          <div className="rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 py-6 text-sm text-[color:var(--color-muted)]">
             Carregando historico do lancamento...
           </div>
         ) : null}
 
         {!isLoading && error ? (
-          <div className="rounded-[1.5rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-5 py-4 text-sm text-red-800">
+          <div className="rounded-[1.5rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-5 py-4 text-sm text-[color:var(--color-error)]">
             {error}
           </div>
         ) : null}
 
         {!isLoading && !error && audits.length === 0 ? (
-          <div className="rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-white/90 px-5 py-6 text-sm text-[color:var(--color-muted)]">
+          <div className="rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 py-6 text-sm text-[color:var(--color-muted)]">
             Ainda nao houve alteracoes auditadas para este lancamento.
           </div>
         ) : null}
@@ -89,7 +89,7 @@ export function FinancialEntryHistoryDialog({
               return (
                 <section
                   key={audit.id}
-                  className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-white/92 p-5"
+                  className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -100,7 +100,7 @@ export function FinancialEntryHistoryDialog({
                         {audit.user_name ?? "Usuario nao identificado"} - {new Date(audit.created_at).toLocaleString("pt-PT")}
                       </p>
                     </div>
-                    <div className="rounded-full border border-[rgba(15,118,110,0.16)] bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">
+                    <div className="rounded-full border border-[color:var(--color-border-accent)] bg-[color:var(--color-accent-soft-surface)] px-3 py-1 text-xs font-semibold text-[color:var(--color-accent)]">
                       {visibleChanges.length} mudanca{visibleChanges.length === 1 ? "" : "s"}
                     </div>
                   </div>
@@ -109,7 +109,7 @@ export function FinancialEntryHistoryDialog({
                     {visibleChanges.map((change) => (
                       <div
                         key={`${audit.id}-${change.field}`}
-                        className="rounded-[1.25rem] border border-[rgba(15,118,110,0.08)] bg-[rgba(240,253,250,0.6)] px-4 py-3"
+                        className="rounded-[1.25rem] border border-[color:var(--color-divider-accent)] bg-[color:var(--color-accent-soft-surface)] px-4 py-3"
                       >
                         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--color-accent)]">
                           {getFinancialAuditFieldLabel(change.field)}

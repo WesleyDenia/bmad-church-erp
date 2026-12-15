@@ -340,6 +340,29 @@ class UpdateChurchUserTest extends TestCase
             ->assertJsonPath('data.roles.0', 'leadership');
     }
 
+    public function test_admin_deletes_only_current_church_access_and_preserves_user_account(): void
+    {
+        [$admin, $church, $adminMembership] = $this->seedMembership('administrator', 'admin-delete@example.test', 'church-delete');
+        [$target, , $membership] = $this->seedMembership('treasurer', 'target-delete@example.test', 'church-delete', $church);
+        [, , $other] = $this->seedMembership('treasurer', 'other-delete@example.test', 'another-church');
+        $token = $this->createInternalJwt($admin->id, $church->id, ['administrator'], 'delete-users');
+        $this->withToken($token)->deleteJson("/api/v1/church-users/{$other->id}")->assertNotFound();
+        $this->withToken($token)->deleteJson("/api/v1/church-users/{$adminMembership->id}")->assertUnprocessable();
+        $this->withToken($token)->deleteJson("/api/v1/church-users/{$membership->id}")->assertOk();
+        $this->assertDatabaseMissing('church_user', ['id' => $membership->id]);
+        $this->assertDatabaseHas('users', ['id' => $target->id]);
+        $this->assertDatabaseHas('church_user', ['id' => $other->id]);
+    }
+
+    public function test_non_admin_cannot_delete_church_access(): void
+    {
+        [$actor, $church] = $this->seedMembership('secretary', 'secretary-delete@example.test', 'church-delete');
+        [, , $target] = $this->seedMembership('treasurer', 'target-delete@example.test', 'church-delete', $church);
+        $token = $this->createInternalJwt($actor->id, $church->id, ['secretary'], 'delete-denied');
+        $this->withToken($token)->deleteJson("/api/v1/church-users/{$target->id}")->assertForbidden();
+        $this->assertDatabaseHas('church_user', ['id' => $target->id]);
+    }
+
     /**
      * @return array{0: User, 1: Church, 2: ChurchUser}
      */

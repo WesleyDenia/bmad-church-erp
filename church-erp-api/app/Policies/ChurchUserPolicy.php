@@ -23,6 +23,11 @@ class ChurchUserPolicy
         return $this->administratorOnlyResponse();
     }
 
+    public function delete(User $user, ChurchUser $churchUser): Response
+    {
+        return $this->administratorOnlyResponse();
+    }
+
     private function administratorOnlyResponse(): Response
     {
         $session = request()->attributes->get('authenticated_session');

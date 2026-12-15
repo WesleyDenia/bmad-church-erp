@@ -30,7 +30,7 @@ export function PayablesReceivablesBlock({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           Fluxo financeiro imediato
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
           <p className="text-sm leading-7 text-[color:var(--color-muted)]">
             {empty_state.summary}
           </p>
@@ -53,7 +53,7 @@ export function PayablesReceivablesBlock({
       </h2>
 
       <div className="mt-5 grid gap-4">
-        <div className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-4">
+        <div className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--color-muted)]">
             A pagar
           </p>
@@ -62,7 +62,7 @@ export function PayablesReceivablesBlock({
           </p>
         </div>
 
-        <div className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-4">
+        <div className="rounded-[1.5rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--color-muted)]">
             A receber
           </p>
@@ -72,7 +72,7 @@ export function PayablesReceivablesBlock({
         </div>
       </div>
 
-      <div className="mt-5 rounded-[1.5rem] bg-[rgba(15,118,110,0.12)] p-4 text-sm leading-7 text-[color:var(--color-foreground)]">
+      <div className="mt-5 rounded-[1.5rem] bg-[color:var(--color-divider-accent)] p-4 text-sm leading-7 text-[color:var(--color-foreground)]">
         {highlight}
       </div>
 

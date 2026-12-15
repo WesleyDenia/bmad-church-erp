@@ -75,7 +75,7 @@ export function PeopleFollowupBlock({
           {pendingItems.map((item) => (
             <section
               key={item.category}
-              className="rounded-md border border-[rgba(15,118,110,0.18)] bg-[rgba(240,253,250,0.45)] p-4"
+              className="rounded-md border border-[color:var(--color-border-accent)] bg-[color:var(--color-accent-soft-surface)] p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-[color:var(--color-foreground)]">
@@ -85,7 +85,7 @@ export function PeopleFollowupBlock({
                   {item.count}
                 </span>
               </div>
-              <ul className="mt-3 divide-y divide-[rgba(15,118,110,0.14)]">
+              <ul className="mt-3 divide-y divide-[color:var(--color-divider-accent)]">
                 {item.people_preview.map((person) => (
                   <li key={`${item.category}-${person.display_name}`} className="py-2">
                     <p className="text-sm font-medium text-[color:var(--color-foreground)]">

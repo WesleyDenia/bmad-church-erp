@@ -12,9 +12,9 @@ import { dashboardBuckets, type DashboardPeriod } from "@/features/finance/dashb
 import type { FinancialClosingSummaryResponse } from "@/features/finance/closing-summary";
 
 const series = [
-  { key: "income", label: "Receitas", color: "#0e766e" },
-  { key: "expense", label: "Despesas", color: "#c04d3c" },
-  { key: "balance", label: "Caixa (saldo)", color: "#4263a8" },
+  { key: "income", label: "Receitas", color: "var(--color-chart-income)" },
+  { key: "expense", label: "Despesas", color: "var(--color-chart-expense)" },
+  { key: "balance", label: "Caixa (saldo)", color: "var(--color-chart-balance)" },
 ] as const;
 type Point = { label: string; income: number; expense: number; balance: number };
 const money = (value: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
@@ -70,12 +70,12 @@ export function FinanceDashboard({ revision, pending }: { revision: number; pend
       {invalid ? <p className="border-t border-[color:var(--color-border)] p-6 text-sm">Informe um período válido, com a data inicial anterior ou igual à final.</p> : state === "error" ? <div role="alert" className="border-t border-[color:var(--color-border)] p-6"><p>Não foi possível carregar os dados financeiros.</p><Button className="mt-3" variant="secondary" onClick={() => setRetry((value) => value + 1)}>Tentar novamente</Button></div> : state === "loading" ? <p role="status" className="border-t border-[color:var(--color-border)] p-6">Carregando dados financeiros...</p> : <>
         <div className="grid border-y border-[color:var(--color-border)] sm:grid-cols-3">{series.map((item) => <div key={item.key} className="border-b border-[color:var(--color-border)] p-[10px] last:border-0 sm:border-b-0 sm:border-r sm:last:border-r-0"><p className="text-sm text-[color:var(--color-muted)]">{item.label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{money(totals[item.key])}</p><p className="mt-1 text-sm text-[color:var(--color-muted)]">{item.key === "balance" ? "Acumulado no período" : "Total no período"}</p></div>)}</div>
         <div className="p-5 sm:p-6"><h3 className="font-semibold">Evolução financeira</h3><p className="mt-1 text-sm text-[color:var(--color-muted)]">Receitas e despesas por intervalo; saldo acumulado no período. Base: data de registro.</p>
-          <div className="mt-3 h-48 w-full" aria-label="Gráfico de evolução financeira"><ResponsiveContainer width="100%" height="100%"><LineChart data={points} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}><CartesianGrid stroke="var(--color-border)" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 12 }} minTickGap={20} /><YAxis tickFormatter={(value: number) => new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(value)} tick={{ fontSize: 12 }} width={55} /><Tooltip formatter={(value) => money(Number(value))} /><Line type="monotone" dataKey="income" name="Receitas" stroke={series[0].color} strokeWidth={2} dot={false} hide={!visible.income} /><Line type="monotone" dataKey="expense" name="Despesas" stroke={series[1].color} strokeWidth={2} dot={false} hide={!visible.expense} /><Line type="monotone" dataKey="balance" name="Caixa (saldo)" stroke={series[2].color} strokeWidth={2} dot={false} hide={!visible.balance} /></LineChart></ResponsiveContainer></div>
+          <div className="mt-3 h-48 w-full" aria-label="Gráfico de evolução financeira"><ResponsiveContainer width="100%" height="100%"><LineChart data={points} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}><CartesianGrid stroke="var(--color-border)" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 12, fill: "var(--color-muted)" }} minTickGap={20} /><YAxis tickFormatter={(value: number) => new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(value)} tick={{ fontSize: 12, fill: "var(--color-muted)" }} width={55} /><Tooltip contentStyle={{ backgroundColor: "var(--color-surface)", borderColor: "var(--color-border)", color: "var(--color-foreground)" }} labelStyle={{ color: "var(--color-foreground)" }} formatter={(value) => money(Number(value))} /><Line type="monotone" dataKey="income" name="Receitas" stroke={series[0].color} strokeWidth={2} dot={false} hide={!visible.income} /><Line type="monotone" dataKey="expense" name="Despesas" stroke={series[1].color} strokeWidth={2} dot={false} hide={!visible.expense} /><Line type="monotone" dataKey="balance" name="Caixa (saldo)" stroke={series[2].color} strokeWidth={2} dot={false} hide={!visible.balance} /></LineChart></ResponsiveContainer></div>
           <div className="mt-2 flex flex-wrap justify-center gap-2" aria-label="Linhas do gráfico">{series.map((item) => <Button key={item.key} type="button" size="sm" variant="ghost" aria-pressed={visible[item.key]} onClick={() => setVisible((current) => ({ ...current, [item.key]: !current[item.key] }))} className={!visible[item.key] ? "opacity-50" : ""}><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />{item.label} <span className="sr-only">{visible[item.key] ? "visível" : "oculta"}</span></Button>)}</div>
         </div>
       </>}
     </Card>
-    <section aria-label="Detalhamento financeiro e pendências" className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+    <section aria-label="Detalhamento financeiro e pendências" className="mt-4 grid gap-4 lg:grid-cols-2 lg:grid-rows-[14rem_14rem]">
       {pending}
       <FinanceBreakdowns buckets={buckets} revision={revision} />
     </section>

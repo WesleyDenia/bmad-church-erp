@@ -436,7 +436,7 @@ export function CommunicationMessageComposer({
               <div id="message-person-options" role="listbox" aria-label="Pessoas encontradas" className="absolute top-full z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-lg">
                 {composer.people.map((person, index) => (
                   <div id={`message-person-option-${index}`} role="option" aria-selected={index === activeIndex} key={personKey(person)}
-                    className={`cursor-pointer px-3 py-2 text-sm ${index === activeIndex ? "bg-[#e6f2ef]" : "hover:bg-[#f1f7f5]"}`}
+                    className={`cursor-pointer px-3 py-2 text-sm ${index === activeIndex ? "bg-[color:var(--color-surface-accent)]" : "hover:bg-[color:var(--color-surface-muted)]"}`}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => { handlePersonChange(personKey(person), person.display_name); setSuggestionsOpen(false); }}>
                     <span className="font-semibold">{person.display_name}</span>
@@ -449,14 +449,14 @@ export function CommunicationMessageComposer({
           </div>
 
           {selectedPerson ? (
-            <div className="rounded-md border border-[color:var(--color-border)] bg-[#f8faf9] p-4 text-sm leading-6 text-[color:var(--color-foreground)]">
+            <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-subtle)] p-4 text-sm leading-6 text-[color:var(--color-foreground)]">
               <p className="font-semibold">{selectedPerson.display_name}</p>
               <p className="text-[color:var(--color-muted)]">
                 {selectedPerson.person_type_label} - {selectedPerson.status_label} - {selectedPerson.contact_summary}
               </p>
             </div>
           ) : secretaryHomeContext && composer.selectedPersonKey === contextPersonKey(secretaryHomeContext) ? (
-            <div className="rounded-md border border-[color:var(--color-border)] bg-[#f8faf9] p-4 text-sm leading-6 text-[color:var(--color-foreground)]">
+            <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-subtle)] p-4 text-sm leading-6 text-[color:var(--color-foreground)]">
               <p className="font-semibold">Pendencia da secretaria carregada</p>
               <p className="text-[color:var(--color-muted)]">
                 Prepare o rascunho sem nova busca manual.
@@ -465,7 +465,7 @@ export function CommunicationMessageComposer({
           ) : null}
 
           {composer.message ? (
-            <p className="text-sm leading-6 text-[#9f1239]" aria-live="polite">
+            <p className="text-sm leading-6 text-[color:var(--color-error)]" aria-live="polite">
               {composer.message}
             </p>
           ) : null}
@@ -493,7 +493,7 @@ export function CommunicationMessageComposer({
                   {countCommunicationMessageCodePoints(composer.draftText)}/{COMMUNICATION_HANDOFF_MAX_CODE_POINTS} caracteres
                 </p>
                 {composer.draftEditMessage ? (
-                  <p id="message-draft-edit-feedback" role="alert" className="text-[#9f1239]">
+                  <p id="message-draft-edit-feedback" role="alert" className="text-[color:var(--color-error)]">
                     {composer.draftEditMessage}
                   </p>
                 ) : (
@@ -509,7 +509,7 @@ export function CommunicationMessageComposer({
               ) : null}
             </>
           ) : (
-            <div className="min-h-[18rem] rounded-md border border-dashed border-[color:var(--color-border)] bg-[#f8faf9] p-5 text-sm leading-7 text-[color:var(--color-muted)]">
+            <div className="min-h-[18rem] rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-subtle)] p-5 text-sm leading-7 text-[color:var(--color-muted)]">
               O rascunho aparece aqui depois da preparacao.
             </div>
           )}

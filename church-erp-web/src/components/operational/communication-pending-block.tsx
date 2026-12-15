@@ -59,7 +59,7 @@ export function CommunicationPendingBlock({ block }: CommunicationPendingBlockPr
           {items.map((item) => (
             <section
               key={`${item.category}-${item.template_key ?? "missing-contact"}`}
-              className="rounded-md border border-[rgba(15,118,110,0.18)] bg-[rgba(240,253,250,0.45)] p-4"
+              className="rounded-md border border-[color:var(--color-border-accent)] bg-[color:var(--color-accent-soft-surface)] p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -76,7 +76,7 @@ export function CommunicationPendingBlock({ block }: CommunicationPendingBlockPr
               </div>
 
               {item.people_preview.length > 0 ? (
-                <ul className="mt-3 divide-y divide-[rgba(15,118,110,0.14)]">
+                <ul className="mt-3 divide-y divide-[color:var(--color-divider-accent)]">
                   {item.people_preview.map((person) => (
                     <li key={`${item.category}-${person.person_type}-${person.person_id}`} className="py-2">
                       <p className="text-sm font-medium text-[color:var(--color-foreground)]">

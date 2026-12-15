@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans } from "next/font/google";
 import { AppShell } from "@/components/operational/app-shell";
+import { themeInitScript } from "@/features/theme/theme";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -22,7 +23,9 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={instrumentSans.variable}
+      suppressHydrationWarning
     >
+      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
       <body>
         <AppShell>{children}</AppShell>
       </body>

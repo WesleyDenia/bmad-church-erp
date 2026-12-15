@@ -9,7 +9,7 @@ import { QuickActionRail } from "@/components/operational/quick-action-rail";
 import { FinanceDashboard } from "@/components/operational/finance-dashboard";
 import { FinancePendingCard } from "@/components/operational/finance-pending-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TreasuryEntryForm } from "@/components/operational/treasury-entry-form";
+import { FinancialEntryGrid } from "@/components/operational/financial-entry-grid";
 import type {
   ClosingDetailsUiState,
   ClosingSummaryUiState,
@@ -377,26 +377,8 @@ export function TreasuryHomeShell() {
           <TabsTrigger value="reports">Relatórios</TabsTrigger>
         </TabsList>
         <TabsContent value="general" className="mt-3"><FinanceDashboard revision={dashboardRevision} pending={<FinancePendingCard state={pendingState} items={pendingPresentation.items} onRetry={() => void loadPendingItems()} onSelectItem={handleSelectPendingItem} onViewReports={() => setTab("reports")} />} /></TabsContent>
-        <TabsContent value="income">          <div id="lancamento-rapido">
-            <TreasuryEntryForm
-              key={tab}
-              entryType={tab === "income" ? "income" : "expense"}
-              pendingSelection={resolvePendingItemSelection(selectedPendingItem, pendingSelectionState.activationKey)}
-              onEntryMutation={refreshClosingAfterEntryMutation}
-              onPendingResolution={() => { setPendingSelectionState(clearPendingItemSelection); return loadPendingItems(); }}
-              onPendingSelectionCleared={() => setPendingSelectionState(clearPendingItemSelection)}
-            />
-          </div></TabsContent>
-        <TabsContent value="expense">          <div id="lancamento-rapido">
-            <TreasuryEntryForm
-              key={tab}
-              entryType={tab === "income" ? "income" : "expense"}
-              pendingSelection={resolvePendingItemSelection(selectedPendingItem, pendingSelectionState.activationKey)}
-              onEntryMutation={refreshClosingAfterEntryMutation}
-              onPendingResolution={() => { setPendingSelectionState(clearPendingItemSelection); return loadPendingItems(); }}
-              onPendingSelectionCleared={() => setPendingSelectionState(clearPendingItemSelection)}
-            />
-          </div></TabsContent>
+        <TabsContent value="income"><FinancialEntryGrid key={tab} entryType={tab === "income" ? "income" : "expense"} pendingSelection={resolvePendingItemSelection(selectedPendingItem, pendingSelectionState.activationKey)} onEntryMutation={refreshClosingAfterEntryMutation} onPendingResolution={() => { setPendingSelectionState(clearPendingItemSelection); return loadPendingItems(); }} onPendingSelectionCleared={() => setPendingSelectionState(clearPendingItemSelection)} /></TabsContent>
+        <TabsContent value="expense"><FinancialEntryGrid key={tab} entryType={tab === "income" ? "income" : "expense"} pendingSelection={resolvePendingItemSelection(selectedPendingItem, pendingSelectionState.activationKey)} onEntryMutation={refreshClosingAfterEntryMutation} onPendingResolution={() => { setPendingSelectionState(clearPendingItemSelection); return loadPendingItems(); }} onPendingSelectionCleared={() => setPendingSelectionState(clearPendingItemSelection)} /></TabsContent>
         <TabsContent value="reports">
           <div className="grid gap-6 xl:grid-cols-2">
             <WeeklyPriorityBlock {...treasury_home_view_model.weekly_priority_block} />

@@ -9,7 +9,7 @@ type AreaCardProps = {
 
 export function AreaCard({ href, title, description }: AreaCardProps) {
   return (
-    <Surface className="transition hover:-translate-y-0.5 hover:shadow-[0_24px_70px_rgba(30,41,59,0.12)]">
+    <Surface className="transition hover:-translate-y-0.5 hover:shadow-[0_24px_70px_var(--color-shadow-hover)]">
       <Link href={href} className="block p-6">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
           Area operacional

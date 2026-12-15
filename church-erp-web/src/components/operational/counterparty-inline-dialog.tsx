@@ -110,8 +110,8 @@ export function CounterpartyInlineDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent showCloseButton closeDisabled={status === "creating_counterparty"}>
+        <DialogHeader className="pr-12">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[color:var(--color-accent)]">
             Contraparte inline
           </p>
@@ -126,8 +126,8 @@ export function CounterpartyInlineDialog({
           <div
             className={`mt-5 rounded-[1.5rem] px-4 py-3 text-sm ${
               status === "server_error"
-                ? "border border-[rgba(153,27,27,0.18)] bg-red-50 text-red-800"
-                : "border border-[rgba(153,27,27,0.18)] bg-red-50 text-red-800"
+                ? "border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] text-[color:var(--color-error)]"
+                : "border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] text-[color:var(--color-error)]"
             }`}
           >
             {feedback}
@@ -159,7 +159,7 @@ export function CounterpartyInlineDialog({
               placeholder="Ex.: Maria Souza"
             />
             {fieldErrors.name?.length ? (
-              <p className="mt-2 text-sm font-medium text-red-700">
+              <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
                 {fieldErrors.name[0]}
               </p>
             ) : (
@@ -170,7 +170,7 @@ export function CounterpartyInlineDialog({
           </div>
 
           {fieldErrors.payload?.length ? (
-            <p className="rounded-[1.25rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800">
+            <p className="rounded-[1.25rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-4 py-3 text-sm text-[color:var(--color-error)]">
               {fieldErrors.payload[0]}
             </p>
           ) : null}

@@ -37,7 +37,7 @@ function FieldError({ messages }: { messages?: string[] }) {
     return null;
   }
 
-  return <p className="mt-2 text-sm font-medium text-red-700">{messages[0]}</p>;
+  return <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{messages[0]}</p>;
 }
 
 export default function OnboardingPage() {
@@ -187,22 +187,22 @@ export default function OnboardingPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl items-center px-6 py-10 sm:px-10">
-      <section className="grid w-full gap-8 rounded-[2rem] border border-[color:var(--color-border)] bg-white/88 p-6 shadow-[0_24px_80px_rgba(30,41,59,0.10)] sm:p-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="flex flex-col justify-between rounded-[1.5rem] bg-[#0f766e] p-6 text-white">
+      <section className="grid w-full gap-8 rounded-[2rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[0_24px_80px_var(--color-shadow)] sm:p-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="flex flex-col justify-between rounded-[1.5rem] bg-[color:var(--color-auth-start)] p-6 text-[color:var(--color-inverse)]">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-teal-100">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[color:var(--color-inverse)]">
               Primeira configuracao
             </p>
             <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">
               Cadastre a igreja e a conta administradora.
             </h1>
-            <p className="mt-5 text-base leading-8 text-teal-50">
+            <p className="mt-5 text-base leading-8 text-[color:var(--color-inverse)]">
               Use apenas os dados minimos para iniciar. O acesso operacional sera
               finalizado no login da proxima etapa.
             </p>
           </div>
 
-          <div className="mt-8 rounded-2xl bg-white/12 p-4 text-sm leading-7 text-teal-50">
+          <div className="mt-8 rounded-2xl bg-[color:var(--color-sidebar-active)] p-4 text-sm leading-7 text-[color:var(--color-inverse)]">
             Depois da confirmacao, a conta administradora podera acessar a
             proxima etapa do sistema com os dados criados aqui.
           </div>
@@ -235,7 +235,7 @@ export default function OnboardingPage() {
                   name="church_name"
                   value={form.church_name}
                   onChange={(event) => updateField("church_name", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-teal-700/10"
+                  className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                   autoComplete="organization"
                 />
                 <FieldError messages={errors.church_name} />
@@ -250,7 +250,7 @@ export default function OnboardingPage() {
                   name="admin_name"
                   value={form.admin_name}
                   onChange={(event) => updateField("admin_name", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-teal-700/10"
+                  className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                   autoComplete="name"
                 />
                 <FieldError messages={errors.admin_name} />
@@ -266,7 +266,7 @@ export default function OnboardingPage() {
                   type="email"
                   value={form.admin_email}
                   onChange={(event) => updateField("admin_email", event.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-teal-700/10"
+                  className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                   autoComplete="email"
                 />
                 <FieldError messages={errors.admin_email} />
@@ -283,7 +283,7 @@ export default function OnboardingPage() {
                     type="password"
                     value={form.password}
                     onChange={(event) => updateField("password", event.target.value)}
-                    className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-teal-700/10"
+                    className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                     autoComplete="new-password"
                   />
                   <FieldError messages={errors.password} />
@@ -304,13 +304,13 @@ export default function OnboardingPage() {
                     onChange={(event) =>
                       updateField("password_confirmation", event.target.value)
                     }
-                    className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-white px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-teal-700/10"
+                    className="mt-2 w-full rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-accent)] focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                     autoComplete="new-password"
                   />
                 </div>
               </div>
 
-              <fieldset className="rounded-2xl border border-[color:var(--color-border)] bg-[#f7f4ed] p-4">
+              <fieldset className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-warm)] p-4">
                 <legend className="px-1 text-sm font-semibold">Termos de uso</legend>
                 {terms ? (
                   <>
@@ -331,7 +331,7 @@ export default function OnboardingPage() {
                       ref={termsTriggerRef}
                       type="button"
                       onClick={openTermsFromTrigger}
-                      className="mt-0.5 text-sm font-semibold text-[color:var(--color-accent)] underline underline-offset-4 focus:outline-none focus:ring-4 focus:ring-teal-700/10"
+                      className="mt-0.5 text-sm font-semibold text-[color:var(--color-accent)] underline underline-offset-4 focus:outline-none focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                     >
                       termos
                     </button>
@@ -346,7 +346,7 @@ export default function OnboardingPage() {
                       <button
                         type="button"
                         onClick={loadTerms}
-                        className="mt-3 font-semibold text-[color:var(--color-accent)] underline underline-offset-4 focus:outline-none focus:ring-4 focus:ring-teal-700/10"
+                        className="mt-3 font-semibold text-[color:var(--color-accent)] underline underline-offset-4 focus:outline-none focus:ring-4 focus:ring-[color:var(--color-focus-ring)]"
                       >
                         Tentar novamente
                       </button>
@@ -356,7 +356,7 @@ export default function OnboardingPage() {
               </fieldset>
 
               {feedback ? (
-                <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                <p className="rounded-2xl bg-[color:var(--color-error-surface)] px-4 py-3 text-sm font-medium text-[color:var(--color-error)]">
                   {feedback}
                 </p>
               ) : null}

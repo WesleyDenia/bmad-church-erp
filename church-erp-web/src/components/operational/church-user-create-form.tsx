@@ -168,7 +168,7 @@ export function ChurchUserCreateForm({
     <form className="grid gap-6 md:grid-cols-2" onSubmit={handleSubmit}>
       {feedback ? (
         <div
-          className="rounded-[1.5rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800 md:col-span-2"
+          className="rounded-[1.5rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-4 py-3 text-sm text-[color:var(--color-error)] md:col-span-2"
         >
           {feedback}
         </div>
@@ -185,7 +185,7 @@ export function ChurchUserCreateForm({
             placeholder="Ex.: Carlos Pereira"
           />
           {fieldErrors.name?.length ? (
-            <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.name[0]}</p>
+            <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.name[0]}</p>
           ) : null}
       </div>
 
@@ -201,7 +201,7 @@ export function ChurchUserCreateForm({
             placeholder="usuario@igreja.org"
           />
           {fieldErrors.email?.length ? (
-            <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.email[0]}</p>
+            <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.email[0]}</p>
           ) : null}
       </div>
 
@@ -223,7 +223,7 @@ export function ChurchUserCreateForm({
             ))}
           </Select>
           {fieldErrors.role?.length ? (
-            <p className="mt-2 text-sm font-medium text-red-700">{fieldErrors.role[0]}</p>
+            <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">{fieldErrors.role[0]}</p>
           ) : null}
       </div>
 
@@ -239,7 +239,7 @@ export function ChurchUserCreateForm({
             placeholder="Minimo de 8 caracteres"
           />
           {fieldErrors.password?.length ? (
-            <p className="mt-2 text-sm font-medium text-red-700">
+            <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
               {fieldErrors.password[0]}
             </p>
           ) : null}
@@ -259,14 +259,14 @@ export function ChurchUserCreateForm({
             placeholder="Repita a senha"
           />
           {fieldErrors.password_confirmation?.length ? (
-            <p className="mt-2 text-sm font-medium text-red-700">
+            <p className="mt-2 text-sm font-medium text-[color:var(--color-error)]">
               {fieldErrors.password_confirmation[0]}
             </p>
           ) : null}
       </div>
 
       {fieldErrors.payload?.length ? (
-        <div className="md:col-span-2 rounded-[1.25rem] border border-[rgba(153,27,27,0.18)] bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="md:col-span-2 rounded-[1.25rem] border border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] px-4 py-3 text-sm text-[color:var(--color-error)]">
           {fieldErrors.payload[0]}
         </div>
       ) : null}

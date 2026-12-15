@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { DataGrid } from "@/components/ui/data-grid";
+import { RowActions } from "@/components/ui/row-actions";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { ChurchUserCreateForm } from "@/components/operational/church-user-create-form";
 import { ChurchUserEditForm } from "@/components/operational/church-user-edit-form";
 import { Button } from "@/components/ui/button";
@@ -15,23 +18,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { TableCell } from "@/components/ui/table";
 import { Select } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   emptyChurchUserGridFilters,
   filterAndSortChurchUsers,
@@ -85,20 +73,20 @@ function statusLabel(status: ChurchUserStatus): string {
 
 function feedbackTone(status: ManagementStatus): string {
   return status === "success_created" || status === "success_updated"
-    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-    : "border-[rgba(153,27,27,0.18)] bg-red-50 text-red-800";
+    ? "border-[color:var(--color-success-border)] bg-[color:var(--color-success-surface)] text-[color:var(--color-success)]"
+    : "border-[color:var(--color-error-border)] bg-[color:var(--color-error-surface)] text-[color:var(--color-error)]";
 }
 
 function badgeTone(kind: "role" | "status", value: string): string {
   if (kind === "status") {
     return value === "active"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-      : "border-amber-200 bg-amber-50 text-amber-800";
+      ? "border-[color:var(--color-success-border)] bg-[color:var(--color-success-surface)] text-[color:var(--color-success)]"
+      : "border-[color:var(--color-warning-border)] bg-[color:var(--color-warning-surface)] text-[color:var(--color-warning)]";
   }
 
   return value === "administrator"
-    ? "border-[rgba(15,118,110,0.18)] bg-teal-50 text-teal-800"
-    : "border-[rgba(30,41,59,0.08)] bg-slate-100 text-slate-700";
+    ? "border-[color:var(--color-border-accent)] bg-[color:var(--color-accent-soft-surface)] text-[color:var(--color-accent)]"
+    : "border-[color:var(--color-border)] bg-[color:var(--color-neutral-surface)] text-[color:var(--color-muted)]";
 }
 
 export function ChurchUserManagementPanel({
@@ -115,6 +103,9 @@ export function ChurchUserManagementPanel({
   const [isCreating, setIsCreating] = useState(false);
   const [editingUser, setEditingUser] = useState<ChurchUserListItem | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [deletingUser, setDeletingUser] = useState<ChurchUserListItem | null>(null);
+  const [deletePending, setDeletePending] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [filters, setFilters] = useState<ChurchUserGridFilters>(
     emptyChurchUserGridFilters,
   );
@@ -174,12 +165,25 @@ export function ChurchUserManagementPanel({
     setEditingUser(null);
   }
 
+  async function deleteUser() {
+    if (!deletingUser) return;
+    setDeletePending(true); setDeleteError(null);
+    try {
+      const response = await fetch(`/api/admin/users/${deletingUser.membership_id}`, { method: "DELETE" });
+      const body = await response.json() as { message?: string };
+      if (!response.ok) throw new Error(body.message ?? "Não foi possível excluir o usuário.");
+      setUsers((current) => current.filter((user) => user.membership_id !== deletingUser.membership_id));
+      setStatus("success_updated"); setFeedback(body.message ?? "Acesso excluído."); setDeletingUser(null);
+    } catch (error) { setDeleteError(error instanceof Error ? error.message : "Não foi possível excluir o usuário."); }
+    finally { setDeletePending(false); }
+  }
+
   const operationalUsersCount = users.filter(
     (user) => user.membership.role !== "administrator",
   ).length;
 
   return (
-    <section className="rounded-[2rem] border border-[color:var(--color-border)] bg-white/90 p-8 shadow-[0_20px_60px_rgba(30,41,59,0.08)]">
+    <section className="rounded-[2rem] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-8 shadow-[0_20px_60px_var(--color-shadow)]">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[color:var(--color-accent)]">
           Gestao de acessos
@@ -226,7 +230,7 @@ export function ChurchUserManagementPanel({
       ) : null}
 
       {initialStatus !== "server_error" && operationalUsersCount === 0 ? (
-        <div className="mt-6 rounded-[1.5rem] border border-[rgba(15,118,110,0.12)] bg-teal-50/70 px-5 py-4 text-sm text-teal-900">
+        <div className="mt-6 rounded-[1.5rem] border border-[color:var(--color-divider-accent)] bg-[color:var(--color-accent-soft-surface)] px-5 py-4 text-sm text-[color:var(--color-accent)]">
           Ainda nao ha usuarios operacionais alem da administracao atual. Use Novo
           para liberar o primeiro acesso de trabalho.
         </div>
@@ -282,78 +286,20 @@ export function ChurchUserManagementPanel({
         </div>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-[1.5rem] border border-[color:var(--color-border)]">
-        <Table>
-          <TableHeader className="bg-[color:var(--color-surface-muted)]">
-            <TableRow>
-              {([
-                ["name", "Nome"],
-                ["email", "Email"],
-                ["role", "Perfil"],
-                ["status", "Status"],
-              ] as Array<[ChurchUserGridColumn, string]>).map(([column, label]) => (
-                <TableHead
-                  key={column}
-                  aria-sort={
-                    sortColumn === column
-                      ? sortDirection === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
-                >
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="-ml-3 h-8 px-3 text-xs uppercase tracking-[0.12em] text-[color:var(--color-muted)]"
-                    onClick={() => toggleSort(column)}
-                  >
-                    {label}
-                    {sortColumn !== column ? (
-                      <ArrowUpDown aria-hidden="true" />
-                    ) : sortDirection === "asc" ? (
-                      <ArrowUp aria-hidden="true" />
-                    ) : (
-                      <ArrowDown aria-hidden="true" />
-                    )}
-                  </Button>
-                </TableHead>
-              ))}
-              <TableHead className="text-right">Acoes</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {displayedUsers.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={5}
-                  className="py-10 text-center text-[color:var(--color-muted)]"
-                >
-                  {initialStatus === "server_error"
-                    ? "Nao foi possivel carregar os usuarios agora. Tente novamente."
-                    : "Nenhum usuario corresponde aos filtros informados."}
-                </TableCell>
-              </TableRow>
-            ) : null}
-
-            {visibleUsers.map((user, index) => {
-              const isAdminMembership = user.membership.role === "administrator";
-
-              return (
-                <TableRow
-                  key={user.membership_id}
-                  className={
-                    index % 2 === 1
-                      ? "bg-[color:var(--color-surface-muted)]/70"
-                      : "bg-white"
-                  }
-                >
+      <DataGrid
+        columns={[
+          { key: "name", label: "Nome" }, { key: "email", label: "Email" },
+          { key: "role", label: "Perfil" }, { key: "status", label: "Status" },
+        ]}
+        rows={visibleUsers} rowKey={(user) => user.membership_id} sortColumn={sortColumn} sortDirection={sortDirection} onSort={toggleSort}
+        page={activePage} totalPages={totalPages} totalRows={displayedUsers.length} onPageChange={setCurrentPage}
+        emptyMessage={initialStatus === "server_error" ? "Nao foi possivel carregar os usuarios agora. Tente novamente." : "Nenhum usuario corresponde aos filtros informados."}
+        renderCells={(user) => <>
                   <TableCell className="font-semibold text-[color:var(--color-foreground)]">
                     <div className="flex flex-wrap items-center gap-2">
                       {user.user.name}
                       {user.is_current_user ? (
-                        <span className="rounded-full border border-[rgba(15,118,110,0.18)] bg-teal-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-teal-800">
+                        <span className="rounded-full border border-[color:var(--color-border-accent)] bg-[color:var(--color-accent-soft-surface)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--color-accent)]">
                           Sua sessao
                         </span>
                       ) : null}
@@ -382,54 +328,10 @@ export function ChurchUserManagementPanel({
                       {statusLabel(user.membership.status)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right">
-                    {isAdminMembership ? (
-                      <span className="text-sm text-[color:var(--color-muted)]">
-                        Somente leitura
-                      </span>
-                    ) : (
-                      <Button type="button" size="sm" onClick={() => setEditingUser(user)}>
-                        Editar
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </div>
-
-      {displayedUsers.length > 0 ? (
-        <div className="mt-5 flex justify-end">
-          <Pagination className="mx-0 w-auto">
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  disabled={activePage === 1}
-                  onClick={() => setCurrentPage((page) => page - 1)}
-                />
-              </PaginationItem>
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-                <PaginationItem key={page}>
-                  <PaginationLink
-                    isActive={page === activePage}
-                    onClick={() => setCurrentPage(page)}
-                  >
-                    {page}
-                  </PaginationLink>
-                </PaginationItem>
-              ))}
-              <PaginationItem>
-                <PaginationNext
-                  disabled={activePage === totalPages}
-                  onClick={() => setCurrentPage((page) => page + 1)}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
-      ) : null}
+          <TableCell className="text-right">{user.membership.role === "administrator" ? <span className="text-sm text-[color:var(--color-muted)]">Somente leitura</span> : <RowActions label={user.user.name} onEdit={() => setEditingUser(user)} onDelete={() => { setDeleteError(null); setDeletingUser(user); }} />}</TableCell>
+        </>}
+      />
+      <DeleteConfirmation open={deletingUser !== null} onOpenChange={(open) => { if (!open) setDeletingUser(null); }} description={`Deseja realmente excluir o acesso de ${deletingUser?.user.name ?? ""} desta igreja?`} onConfirm={() => void deleteUser()} pending={deletePending} error={deleteError} />
 
       <Dialog
         open={editingUser !== null}

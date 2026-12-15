@@ -32,7 +32,7 @@ class ListFinancialEntriesController
             ], 401);
         }
 
-        return (new FinancialEntryListResource($service->list($churchId)))
+        return (new FinancialEntryListResource($service->list($churchId, $request->query('all') === '1')))
             ->response()
             ->setStatusCode(200);
     }

@@ -30,7 +30,7 @@ export function QuickActionRail({
         <h2 className="mt-3 text-2xl font-semibold text-[color:var(--color-foreground)]">
           Acoes centrais da rotina
         </h2>
-        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[rgba(255,255,255,0.72)] p-5">
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
           <p className="text-sm leading-7 text-[color:var(--color-muted)]">
             {empty_state?.summary ??
               "Ainda nao ha atalhos suficientes para esta faixa. Use a entrada principal da tesouraria para retomar a rotina."}

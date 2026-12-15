@@ -823,7 +823,7 @@ test("BFF route handlers and proxy keep authorization logic outside the browser"
   assert.match(adminUsersManagementPanel, /church-user-filter-/);
   assert.match(adminUsersManagementPanel, /displayedUsers/);
   assert.match(adminUsersManagementPanel, /toggleSort/);
-  assert.match(adminUsersManagementPanel, /TableHeader/);
+  assert.match(adminUsersManagementPanel, /<DataGrid/);
   assert.match(adminUsersForm, /Select/);
   assert.match(adminUsersForm, /onUserCreated/);
   assert.match(adminUsersEditForm, /fetch\("\/api\/admin\/users\/" \+ user\.membership_id/);
@@ -926,22 +926,23 @@ test("treasury home shell composes the five operational blocks without dashboard
   assert.match(treasuryHomeShell, /<OperationalPendingBlock/);
   assert.match(treasuryHomeShell, /<ClosingStatusBlock/);
   assert.match(treasuryHomeShell, /<PayablesReceivablesBlock/);
-  assert.match(treasuryHomeShell, /<TreasuryEntryForm/);
+  assert.match(treasuryHomeShell, /<FinancialEntryGrid/);
   assert.doesNotMatch(treasuryHomeShell, /DashboardCard|GenericPanel|Widget/i);
 });
 
 test("treasury quick entry form stays inside the existing home anchor and only calls the web BFF", () => {
-  const treasuryHomeShell = readFileSync(
-    new URL("../src/components/operational/treasury-home-shell.tsx", import.meta.url),
-    "utf8",
-  );
   const treasuryEntryForm = readFileSync(
     new URL("../src/components/operational/treasury-entry-form.tsx", import.meta.url),
     "utf8",
   );
 
-  assert.match(treasuryHomeShell, /id="lancamento-rapido"/);
-  assert.match(treasuryHomeShell, /TreasuryEntryForm/);
+  const financialEntryGrid = readFileSync(
+    new URL("../src/components/operational/financial-entry-grid.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(financialEntryGrid, /id="lancamento-rapido"/);
+  assert.match(financialEntryGrid, /TreasuryEntryForm/);
+  assert.match(financialEntryGrid, /<DataGrid/);
   assert.match(treasuryEntryForm, /fetch\("\/api\/finance\/categories"/);
   assert.match(treasuryEntryForm, /fetch\("\/api\/finance\/entries"/);
   assert.match(treasuryEntryForm, /blocked_categories_missing/);
@@ -1612,7 +1613,7 @@ test("treasury home links only to anchors that exist in the shell", () => {
   );
 
   const shellIds = new Set(
-    [...treasuryHomeShell.matchAll(/id="([^"]+)"/g)].map(([, id]) => id),
+    [...(treasuryHomeShell + readFileSync(new URL("../src/components/operational/financial-entry-grid.tsx", import.meta.url), "utf8")).matchAll(/id="([^"]+)"/g)].map(([, id]) => id),
   );
   const hrefAnchors = [
     ...treasuryHomeViewModel.matchAll(/href:\s*"\/treasury#([^"]+)"/g),

@@ -7,11 +7,11 @@ type ClosingSummaryPrintViewProps = {
 export function ClosingSummaryPrintView({ content }: ClosingSummaryPrintViewProps) {
   return (
     <section
-      className="closing-summary-print-view hidden bg-white p-8 text-slate-950 print:block"
+      className="closing-summary-print-view hidden bg-[color:var(--color-print-background)] p-8 text-[color:var(--color-print-foreground)] print:block"
       data-closing-summary-print-view="ready"
       aria-label={content.title}
     >
-      <header className="border-b border-slate-300 pb-4">
+      <header className="border-b border-[color:var(--color-print-border)] pb-4">
         <h1 className="text-2xl font-semibold">{content.title}</h1>
         <p className="mt-2 text-sm">{content.period_label}</p>
       </header>
@@ -29,7 +29,7 @@ export function ClosingSummaryPrintView({ content }: ClosingSummaryPrintViewProp
         ))}
       </div>
 
-      <footer className="mt-8 border-t border-slate-300 pt-4 text-xs">
+      <footer className="mt-8 border-t border-[color:var(--color-print-border)] pt-4 text-xs">
         {content.generated_at_label}
       </footer>
     </section>

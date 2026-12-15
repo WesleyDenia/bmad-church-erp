@@ -282,7 +282,7 @@ export function ClosingSummaryHandoffActions({
   }
 
   return (
-    <div className="mt-5 border-t border-[rgba(15,118,110,0.12)] pt-5">
+    <div className="mt-5 border-t border-[color:var(--color-divider-accent)] pt-5">
       <div className="grid gap-2 sm:grid-cols-3">
         <Button
           type="button"

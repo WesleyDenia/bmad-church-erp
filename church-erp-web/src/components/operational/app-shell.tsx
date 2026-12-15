@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/operational/theme-toggle";
 import {
   Dialog,
   DialogClose,
@@ -65,11 +66,11 @@ function SidebarNavigation({
 }: SidebarNavigationProps) {
   const links = getAccessibleAppAreaLinks(roles);
   const inactiveClasses = inverted
-    ? "text-[color:var(--color-sidebar-muted)] hover:bg-white/10 hover:text-[color:var(--color-sidebar-foreground)]"
+    ? "text-[color:var(--color-sidebar-muted)] hover:bg-[color:var(--color-sidebar-active)] hover:text-[color:var(--color-sidebar-foreground)]"
     : "text-[color:var(--color-foreground)] hover:bg-[color:var(--color-surface-muted)]";
   const activeClasses = inverted
     ? "bg-[color:var(--color-sidebar-active)] text-[color:var(--color-sidebar-foreground)]"
-    : "bg-[color:var(--color-accent)] text-white";
+    : "bg-[color:var(--color-accent)] text-[color:var(--color-on-accent)]";
 
   return (
     <nav aria-label="Areas do sistema" className="flex flex-1 flex-col gap-1.5">
@@ -78,7 +79,7 @@ function SidebarNavigation({
         onClick={onNavigate}
         aria-current={pathname === "/" ? "page" : undefined}
         title={collapsed ? "Inicio" : undefined}
-        className={`flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${inverted ? "focus-visible:outline-white" : "focus-visible:outline-[color:var(--color-accent)]"} ${
+        className={`flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${inverted ? "focus-visible:outline-[color:var(--color-sidebar-foreground)]" : "focus-visible:outline-[color:var(--color-accent)]"} ${
           pathname === "/"
             ? activeClasses
             : inactiveClasses
@@ -99,7 +100,7 @@ function SidebarNavigation({
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             title={collapsed ? link.label : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${inverted ? "focus-visible:outline-white" : "focus-visible:outline-[color:var(--color-accent)]"} ${
+            className={`flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${inverted ? "focus-visible:outline-[color:var(--color-sidebar-foreground)]" : "focus-visible:outline-[color:var(--color-accent)]"} ${
               active
                 ? activeClasses
                 : inactiveClasses
@@ -195,7 +196,7 @@ function AuthenticatedAppShell({
   return (
     <div className="flex min-h-screen bg-[color:var(--color-background)]">
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-white/10 bg-[color:var(--color-sidebar)] px-3 py-5 transition-[width] duration-200 lg:flex ${
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[color:var(--color-sidebar-active)] bg-[color:var(--color-sidebar)] px-3 py-5 transition-[width] duration-200 lg:flex ${
           isDesktopMenuCollapsed ? "w-20" : "w-72"
         }`}
       >
@@ -203,7 +204,7 @@ function AuthenticatedAppShell({
           <Link
             href="/"
             aria-label="Church ERP, ir para inicio"
-            className={`flex size-11 items-center justify-center rounded-[var(--radius-control)] bg-[#d8bb75] text-lg font-semibold text-[#17302d] ${
+            className={`flex size-11 items-center justify-center rounded-[var(--radius-control)] bg-[color:var(--color-brand-mark)] text-lg font-semibold text-[color:var(--color-brand-mark-foreground)] ${
               isDesktopMenuCollapsed ? "" : "mr-3"
             }`}
           >
@@ -220,7 +221,7 @@ function AuthenticatedAppShell({
             size="sm"
             aria-label={isDesktopMenuCollapsed ? "Expandir menu" : "Recolher menu"}
             onClick={() => setIsDesktopMenuCollapsed((current) => !current)}
-            className="size-9 px-0 text-[color:var(--color-sidebar-muted)] hover:bg-white/10 hover:text-[color:var(--color-sidebar-foreground)] focus-visible:ring-white"
+            className="size-9 px-0 text-[color:var(--color-sidebar-muted)] hover:bg-[color:var(--color-sidebar-active)] hover:text-[color:var(--color-sidebar-foreground)] focus-visible:ring-[color:var(--color-sidebar-foreground)]"
           >
             {isDesktopMenuCollapsed ? (
               <PanelLeftOpen aria-hidden="true" className="size-5" strokeWidth={1.8} />
@@ -249,7 +250,7 @@ function AuthenticatedAppShell({
                     <Menu aria-hidden="true" className="size-5" strokeWidth={1.8} />
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="!left-0 !top-0 !h-dvh !w-[min(20rem,calc(100vw-2.5rem))] !max-w-none !translate-x-0 !translate-y-0 !rounded-none !border-y-0 !border-l-0 !border-white/10 !bg-[color:var(--color-sidebar)] !p-5 !text-[color:var(--color-sidebar-foreground)]">
+                <DialogContent className="!left-0 !top-0 !h-dvh !w-[min(20rem,calc(100vw-2.5rem))] !max-w-none !translate-x-0 !translate-y-0 !rounded-none !border-y-0 !border-l-0 !border-[color:var(--color-sidebar-active)] !bg-[color:var(--color-sidebar)] !p-5 !text-[color:var(--color-sidebar-foreground)]">
                   <DialogTitle className="sr-only">Areas do sistema</DialogTitle>
                   <DialogDescription className="sr-only">
                     Selecione a area que pretende abrir.
@@ -260,13 +261,13 @@ function AuthenticatedAppShell({
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center gap-3 text-base font-semibold text-[color:var(--color-sidebar-foreground)]"
                     >
-                      <span className="flex size-11 items-center justify-center rounded-[var(--radius-control)] bg-[#d8bb75] text-lg font-semibold text-[#17302d]">
+                      <span className="flex size-11 items-center justify-center rounded-[var(--radius-control)] bg-[color:var(--color-brand-mark)] text-lg font-semibold text-[color:var(--color-brand-mark-foreground)]">
                         CE
                       </span>
                       Church ERP
                     </Link>
                     <DialogClose asChild>
-                      <Button type="button" variant="ghost" size="sm" aria-label="Fechar menu" className="size-10 px-0 text-[color:var(--color-sidebar-muted)] hover:bg-white/10 hover:text-[color:var(--color-sidebar-foreground)] focus-visible:ring-white">
+                      <Button type="button" variant="ghost" size="sm" aria-label="Fechar menu" className="size-10 px-0 text-[color:var(--color-sidebar-muted)] hover:bg-[color:var(--color-sidebar-active)] hover:text-[color:var(--color-sidebar-foreground)] focus-visible:ring-[color:var(--color-sidebar-foreground)]">
                         <X aria-hidden="true" className="size-5" strokeWidth={1.8} />
                       </Button>
                     </DialogClose>
@@ -292,6 +293,7 @@ function AuthenticatedAppShell({
                   Sair
                 </Link>
               </Button>
+              <ThemeToggle />
             </div>
           </div>
         </header>
